@@ -28,7 +28,7 @@ export function camposFesta(tipos: string[], filhos: string[]): Campo[] {
 export function festaParaBanco(v: Valores, filhos: Filho[]) {
   const { filho_nome, ...resto } = v
   const f = filhos.find((x) => normalizar(x.nome) === normalizar(String(filho_nome ?? '')))
-  return { ...resto, filho_id: f?.id ?? null, cota: Number(resto.cota) || 0, contribuicao_dono: Number(resto.contribuicao_dono) || 0 } as Valores & {
+  return { ...resto, filho_id: f?.id ?? null, cota: Number(resto.cota) || 0, contribuicao_dono: Number(resto.contribuicao_dono) || 0 } as unknown as Valores & {
     nome: string; tipo: string; data: string
   }
 }
