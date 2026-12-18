@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Ler uma linha do banco
         env:
-          URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          URL: https://ezflmwafbgujkxjdmybm.supabase.co
           KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
           if [ -z "$URL" ]; then echo "SUPABASE_URL vazia: confira Settings > Secrets and variables > Actions"; exit 1; fi
