@@ -7,7 +7,7 @@ import {
 } from '../lib/filhos'
 import Formulario from '../componentes/Formulario'
 import Importador from '../componentes/Importador'
-import { Botao, Card, Grade, Pill, Titulo } from '../componentes/ui'
+import { Botao, Card, Linha, Pill, Tabela, Titulo } from '../componentes/ui'
 import FichaFilho from './FichaFilho'
 
 export default function Filhos() {
@@ -69,11 +69,13 @@ export default function Filhos() {
         </Card>
       )}
 
-      <Grade>
-        {lista.map((f) => (
-          <CartaoFilho key={f.id} f={f} pagas={pagas?.get(f.id)} onAbrir={() => setAberto(f.id)} />
-        ))}
-      </Grade>
+      {lista.length > 0 && (
+        <Tabela cols={COLS_FILHO} cab={['Nome', 'Orixá', 'Aniversário', 'Santo', 'Obrigações']}>
+          {lista.map((f) => (
+            <LinhaFilho key={f.id} f={f} pagas={pagas?.get(f.id)} onAbrir={() => setAberto(f.id)} />
+          ))}
+        </Tabela>
+      )}
 
       {novo && (
         <Formulario
@@ -96,44 +98,48 @@ export default function Filhos() {
   )
 }
 
-function CartaoFilho({ f, pagas, onAbrir }: { f: Filho; pagas?: Map<number, string>; onAbrir: () => void }) {
+const COLS_FILHO = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_8rem_6rem_minmax(0,2fr)]'
+
+function LinhaFilho({ f, pagas, onAbrir }: { f: Filho; pagas?: Map<number, string>; onAbrir: () => void }) {
   const obs = obrigacoesDe(f, pagas)
   const prox = proximaObrigacao(obs)
   const idade = anosDesde(f.nasc)
   const santo = anosDesde(f.feitura)
+  const textoProx = prox ? (
+    prox.atrasada ? (
+      <b className="text-erro">{prox.anos} {prox.anos > 1 ? 'anos' : 'ano'} atrasada (era {br(prox.data)})</b>
+    ) : (
+      <>Próxima: <b>{prox.anos} {prox.anos > 1 ? 'anos' : 'ano'}</b> em {br(prox.data)}</>
+    )
+  ) : null
 
   return (
-    <button onClick={onAbrir} className="block w-full text-left">
-      <Card>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-bold">{f.nome}</span>
-          {f.cargo && <Pill>{f.cargo}</Pill>}
-        </div>
-        {f.orunko && <div className="font-titulo text-[15px] font-bold text-marrom">{f.orunko}</div>}
-        <div className="text-sm text-suave">
-          {[f.orixa && `Orixá: ${f.orixa}${f.qualidade ? ` (${f.qualidade})` : ''}`, f.nasc && `🎂 ${ddmm(f.nasc)}${idade != null ? ` (${idade} anos)` : ''}`, santo != null && santo >= 0 && `${santo} ${santo === 1 ? 'ano' : 'anos'} de santo`]
-            .filter(Boolean)
-            .join(' · ')}
-        </div>
-        {obs.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {obs.map((o) => (
-              <Pill key={o.anos} tom={o.paga ? 'ok' : o.atrasada ? 'erro' : undefined}>
-                {o.anos} {o.anos > 1 ? 'anos' : 'ano'} {o.paga ? '✓' : o.atrasada ? '!' : ''}
-              </Pill>
-            ))}
+    <Linha cols={COLS_FILHO} onClick={onAbrir}>
+        <div className="min-w-0 flex-1">
+          <div className="font-bold">
+            {f.nome} {f.cargo && <Pill>{f.cargo}</Pill>}
           </div>
-        )}
-        {prox && (
-          <div className="mt-1 text-sm text-suave">
-            {prox.atrasada ? (
-              <b className="text-erro">Obrigação de {prox.anos} {prox.anos > 1 ? 'anos' : 'ano'} atrasada (era {br(prox.data)})</b>
-            ) : (
-              <>Próxima obrigação: <b>{prox.anos} {prox.anos > 1 ? 'anos' : 'ano'}</b> em {br(prox.data)}</>
-            )}
+          {f.orunko && <div className="font-titulo text-[15px] font-bold text-marrom">{f.orunko}</div>}
+          <div className="text-sm text-suave lg:hidden">
+            {[f.orixa, f.nasc && `🎂 ${ddmm(f.nasc)}`, santo != null && santo >= 0 && `${santo} ${santo === 1 ? 'ano' : 'anos'} de santo`].filter(Boolean).join(' · ')}
           </div>
-        )}
-      </Card>
-    </button>
+          {textoProx && <div className="text-sm text-suave lg:hidden">{textoProx}</div>}
+        </div>
+        <div className="hidden text-sm lg:block">{f.orixa ? `${f.orixa}${f.qualidade ? ` (${f.qualidade})` : ''}` : <span className="text-suave">—</span>}</div>
+        <div className="hidden text-sm lg:block">{f.nasc ? `${ddmm(f.nasc)}${idade != null ? ` · ${idade} anos` : ''}` : <span className="text-suave">—</span>}</div>
+        <div className="hidden text-sm lg:block">{santo != null && santo >= 0 ? `${santo} ${santo === 1 ? 'ano' : 'anos'}` : <span className="text-suave">—</span>}</div>
+        <div className="hidden text-sm lg:block">
+          {obs.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {obs.map((o) => (
+                <Pill key={o.anos} tom={o.paga ? 'ok' : o.atrasada ? 'erro' : undefined}>
+                  {o.anos} {o.paga ? '✓' : o.atrasada ? '!' : ''}
+                </Pill>
+              ))}
+            </div>
+          )}
+          {textoProx && <div className="mt-0.5 text-suave">{textoProx}</div>}
+        </div>
+    </Linha>
   )
 }

@@ -51,3 +51,27 @@ export function Pill({ children, tom }: { children: ReactNode; tom?: 'ok' | 'err
 export function Aviso({ children }: { children: ReactNode }) {
   return <div className="my-2 rounded-[14px] bg-marrom px-3.5 py-3 text-[#fff3ea]">{children}</div>
 }
+
+/**
+ * Tabela em linhas. No computador vira grade com cabeçalho (cols = classe lg:grid-cols-[...]);
+ * no celular cada linha é compacta: as células se ajeitam lado a lado.
+ */
+export function Tabela({ cab, cols, children }: { cab: ReactNode[]; cols: string; children: ReactNode }) {
+  return (
+    <div className="my-2 overflow-hidden rounded-[14px] border border-borda bg-cartao/90">
+      <div className={`hidden gap-3 border-b border-borda px-3.5 py-2 text-xs font-bold tracking-wide text-suave uppercase lg:grid ${cols}`}>
+        {cab.map((c, i) => <div key={i}>{c}</div>)}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function Linha({ cols, children, className = '', onClick }: { cols: string; children: ReactNode; className?: string; onClick?: () => void }) {
+  const cls = `flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda px-3.5 py-2.5 text-left last:border-0 lg:grid lg:gap-y-0 ${cols} ${className}`
+  return onClick ? (
+    <button type="button" onClick={onClick} className={`${cls} hover:bg-borda/40`}>{children}</button>
+  ) : (
+    <div className={cls}>{children}</div>
+  )
+}

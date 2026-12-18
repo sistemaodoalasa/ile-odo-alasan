@@ -11,8 +11,9 @@ import {
 import { confirmar } from '../../lib/avisos'
 import Folha from '../../componentes/Folha'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Pill, Titulo, Linha, Tabela } from '../../componentes/ui'
 
+const COLS_LANC = 'lg:grid-cols-[6.5rem_minmax(0,2.5fr)_minmax(0,1.3fr)_8rem]'
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
 const ORIGEM: Record<string, string> = {
   mensalidade: 'Vem de Mensalidades. Para desfazer, use a aba Mensalidades.',
@@ -108,17 +109,19 @@ export default function Caixa({ mes }: { mes: string }) {
 
       <Titulo>Lançamentos de {nomeMes(mes)}</Titulo>
       {r.lancamentos.length ? (
-        <Card>
+        <Tabela cols={COLS_LANC} cab={['Data', 'Descrição', 'Categoria', <span className="block text-right">Valor</span>]}>
           {[...r.lancamentos].sort((a, b) => b.data.localeCompare(a.data)).map((l) => (
-            <button key={l.id} onClick={() => setAberto(l)} className="flex w-full items-start justify-between gap-2 border-b border-borda py-1.5 text-left last:border-0">
-              <div>
+            <Linha key={l.id} cols={COLS_LANC} onClick={() => setAberto(l)}>
+              <div className="hidden text-sm lg:block">{br(l.data)}{l.data > hoje() && <div className="text-xs text-suave">futuro</div>}</div>
+              <div className="min-w-0 flex-1">
                 <div>{l.descricao}</div>
-                <div className="text-sm text-suave">{l.categoria} · {br(l.data)}{l.data > hoje() ? ' · futuro' : ''}</div>
+                <div className="text-sm text-suave lg:hidden">{l.categoria} · {br(l.data)}{l.data > hoje() ? ' · futuro' : ''}</div>
               </div>
-              <b className={`shrink-0 ${l.tipo === 'entrada' ? 'text-ok' : 'text-erro'}`}>{l.tipo === 'entrada' ? '+' : '−'} {reais(l.valor)}</b>
-            </button>
+              <div className="hidden text-sm text-suave lg:block">{l.categoria}</div>
+              <b className={`shrink-0 text-right ${l.tipo === 'entrada' ? 'text-ok' : 'text-erro'}`}>{l.tipo === 'entrada' ? '+' : '−'} {reais(l.valor)}</b>
+            </Linha>
           ))}
-        </Card>
+        </Tabela>
       ) : (
         <Card className="text-center text-suave">Nenhum lançamento neste mês.</Card>
       )}

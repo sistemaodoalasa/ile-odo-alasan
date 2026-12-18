@@ -8,9 +8,10 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Grade, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Pill, Titulo, Linha, Tabela } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
+const COLS_CONTA = 'lg:grid-cols-[minmax(0,2.4fr)_5rem_8rem_7rem_minmax(0,1.6fr)]'
 
 export default function ContasFixas({ mes }: { mes: string }) {
   const { data: p } = useParametros()
@@ -60,21 +61,30 @@ export default function ContasFixas({ mes }: { mes: string }) {
       </Card>
 
       {!doMes.length && <Card className="text-center text-suave">Nenhuma conta fixa em {nomeMes(mes)}.</Card>}
-      <Grade>
+      {doMes.length > 0 && (
+      <Tabela cols={COLS_CONTA} cab={['Conta', 'Vence', 'Valor', 'Situação', '']}>
       {doMes.map((c) => {
         const l = contaPaga(ls, c.id, mes)
         const atrasada = !l && `${mes}-${String(c.dia).padStart(2, '0')}` < hoje()
         return (
-          <Card key={c.id}>
-            <div className="flex items-start justify-between gap-2">
-              <button className="text-left" onClick={() => setEditando(c)}>
-                <div className="font-bold">{c.descricao}</div>
-                <div className="text-sm text-suave">{c.categoria} · vence dia {c.dia} · {reais(c.valor)}</div>
-                {l && <div className="text-sm text-suave">Pago {reais(l.valor)} em {br(l.data)}</div>}
-              </button>
-              <Pill tom={l ? 'ok' : atrasada ? 'erro' : undefined}>{l ? '✓ Paga' : atrasada ? 'Atrasada' : 'A pagar'}</Pill>
+          <Linha key={c.id} cols={COLS_CONTA}>
+            <button className="min-w-0 flex-1 text-left" onClick={() => setEditando(c)}>
+              <div className="font-bold">{c.descricao}</div>
+              <div className="text-sm text-suave">
+                {c.categoria}<span className="lg:hidden"> · dia {c.dia} · {reais(c.valor)}</span>
+              </div>
+              {l && <div className="text-sm text-suave lg:hidden">Pago {reais(l.valor)} em {br(l.data)}</div>}
+            </button>
+            <div className="hidden text-sm lg:block">Dia {c.dia}</div>
+            <div className="hidden text-sm lg:block">
+              {reais(c.valor)}
+              {l && Number(l.valor) !== Number(c.valor) && <div className="text-suave">pago {reais(l.valor)}</div>}
             </div>
-            <div className="mt-2">
+            <div className="shrink-0">
+              <Pill tom={l ? 'ok' : atrasada ? 'erro' : undefined}>{l ? '✓ Paga' : atrasada ? 'Atrasada' : 'A pagar'}</Pill>
+              {l && <div className="hidden text-xs text-suave lg:block">em {br(l.data)}</div>}
+            </div>
+            <div className="basis-full lg:basis-auto lg:text-right">
               {l ? (
                 <Botao edita variante="leve" className={pequeno} onClick={async () => (await confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.descricao}, ${nomeMes(mes)}.`, botao: 'Desfazer', perigo: true })) && desfazer.mutate({ conta_id: c.id, mes })}>
                   Desfazer
@@ -83,10 +93,11 @@ export default function ContasFixas({ mes }: { mes: string }) {
                 <Botao edita className={pequeno} onClick={() => setPagando(c)}>Marcar como paga</Botao>
               )}
             </div>
-          </Card>
+          </Linha>
         )
       })}
-      </Grade>
+      </Tabela>
+      )}
 
       {contas.length > doMes.length && (
         <>

@@ -1,5 +1,5 @@
 import { useEdita } from '../lib/permissoes'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import type { Campo, Valores } from '../lib/campos'
 import { limpar, mensagemErro } from '../lib/campos'
 import { confirmar } from '../lib/avisos'
@@ -135,6 +135,8 @@ function CampoForm({ c, valor, muda }: { c: Campo; valor: unknown; muda: (x: unk
           </select>
         </label>
       )
+    case 'lista':
+      return <CampoLista id={id} rotulo={rotulo} opcoes={c.opcoes ?? []} valor={txt} muda={muda} />
     case 'area':
       return (
         <label htmlFor={id} className="block text-sm text-suave">
@@ -152,16 +154,49 @@ function CampoForm({ c, valor, muda }: { c: Campo; valor: unknown; muda: (x: unk
             type={c.tipo === 'data' ? 'date' : c.tipo === 'mes' ? 'month' : c.tipo === 'hora' ? 'time' : c.tipo === 'tel' ? 'tel' : c.tipo === 'senha' ? 'password' : 'text'}
             autoComplete={c.tipo === 'senha' ? 'new-password' : undefined}
             inputMode={c.tipo === 'numero' ? 'decimal' : undefined}
-            list={c.tipo === 'lista' ? 'dl_' + c.k : undefined}
             value={c.tipo === 'data' ? txt.slice(0, 10) : txt}
             onChange={(e) => muda(e.target.value)}
           />
-          {c.tipo === 'lista' && (
-            <datalist id={'dl_' + c.k}>
-              {c.opcoes?.map((o) => <option key={o} value={o} />)}
-            </datalist>
-          )}
         </label>
       )
   }
 }
+
+/**
+ * Lista com opção de digitar outro valor. Usa o seletor nativo (no celular abre a roleta
+ * ou a lista do sistema, e não sugestões em cima do teclado).
+ */
+function CampoLista({ id, rotulo, opcoes, valor, muda }: { id: string; rotulo: ReactNode; opcoes: string[]; valor: string; muda: (x: unknown) => void }) {
+  const [digitando, setDigitando] = useState(!!valor && !opcoes.includes(valor))
+  return (
+    <label htmlFor={id} className="block text-sm text-suave">
+      {rotulo}
+      {digitando ? (
+        <span className="flex items-center gap-2">
+          <input id={id} className={input} value={valor} autoFocus onChange={(e) => muda(e.target.value)} />
+          <button type="button" className="mb-2 shrink-0 text-sm font-semibold text-marrom underline" onClick={() => { muda(''); setDigitando(false) }}>
+            Ver lista
+          </button>
+        </span>
+      ) : (
+        <select
+          id={id}
+          className={input}
+          value={valor}
+          onChange={(e) => {
+            if (e.target.value === OUTRO) {
+              muda('')
+              setDigitando(true)
+            } else muda(e.target.value)
+          }}
+        >
+          <option value="">—</option>
+          {opcoes.map((o) => <option key={o}>{o}</option>)}
+          <option value={OUTRO}>Outro (digitar)…</option>
+        </select>
+      )}
+    </label>
+  )
+}
+
+const OUTRO = '__outro__'

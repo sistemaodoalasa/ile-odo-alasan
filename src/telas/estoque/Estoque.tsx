@@ -13,9 +13,10 @@ import { confirmar } from '../../lib/avisos'
 import Folha from '../../componentes/Folha'
 import Formulario from '../../componentes/Formulario'
 import Importador from '../../componentes/Importador'
-import { Botao, Card, Grade, Titulo } from '../../componentes/ui'
+import { Botao, Card, Linha, Tabela, Titulo } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
+const COLS_ITEM = 'lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_8rem_7rem_9.5rem]'
 const ABAS = [['itens', 'Itens'], ['movs', 'Movimentações'], ['rel', 'Relatórios']] as const
 
 export default function Estoque() {
@@ -148,21 +149,36 @@ function Itens() {
       />
 
       {!lista.length && <Card className="py-6 text-center text-suave">{itens.length ? 'Nenhum item encontrado.' : 'Cadastre velas, bebidas, grãos, louças, tecidos e tudo o que a casa guarda.'}</Card>}
-      <Grade>
-        {lista.map((i) => {
-          const lw = baixo(i)
-          const pct = i.minimo ? Math.min(100, Math.round((Number(i.qtd) / (Number(i.minimo) * 3)) * 100)) : 100
-          return (
-            <Card key={i.id}>
-              <div className="flex items-center justify-between gap-2">
-                <button className="min-w-0 text-left" onClick={() => setEditando(i)}>
+      {lista.length > 0 && (
+        <Tabela cols={COLS_ITEM} cab={['Item', 'Almoxarifado', 'Valor', 'Nível', 'Quantidade']}>
+          {lista.map((i) => {
+            const lw = baixo(i)
+            const pct = i.minimo ? Math.min(100, Math.round((Number(i.qtd) / (Number(i.minimo) * 3)) * 100)) : 100
+            const total = i.valor ? Math.max(0, Number(i.qtd)) * Number(i.valor) : null
+            return (
+              <Linha key={i.id} cols={COLS_ITEM}>
+                <button className="min-w-0 flex-1 text-left" onClick={() => setEditando(i)}>
                   <div className="font-bold">{i.nome}</div>
-                  <div className="text-sm text-suave">
-                    {[!filtro && nomeAlmox(i.almox_id), i.categoria, i.local, i.minimo != null && `mínimo ${fq(i.minimo)}`].filter(Boolean).join(' · ')}
+                  <div className="text-sm text-suave lg:hidden">
+                    {[!filtro && nomeAlmox(i.almox_id), i.minimo != null && `mín. ${fq(i.minimo)}`, total != null && reais(total)].filter(Boolean).join(' · ')}
                   </div>
-                  {i.valor ? <div className="text-sm text-suave">{reais(i.valor)} / {i.unidade} · total <b>{reais(Math.max(0, Number(i.qtd)) * Number(i.valor))}</b></div> : null}
+                  <div className="hidden text-sm text-suave lg:block">{[i.categoria, i.minimo != null && `mínimo ${fq(i.minimo)}`].filter(Boolean).join(' · ')}</div>
                 </button>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="hidden min-w-0 text-sm lg:block">
+                  {nomeAlmox(i.almox_id) || <span className="text-suave">—</span>}
+                  {i.local && <div className="text-suave">{i.local}</div>}
+                </div>
+                <div className="hidden text-sm lg:block">
+                  {i.valor ? <><div>{reais(i.valor)} / {i.unidade}</div><b>{reais(total ?? 0)}</b></> : <span className="text-suave">—</span>}
+                </div>
+                <div className="hidden lg:block">
+                  {i.minimo != null && (
+                    <div className="h-2 overflow-hidden rounded-md bg-borda">
+                      <i className={`block h-full ${lw ? 'bg-erro' : 'bg-cobre'}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center justify-end gap-1.5">
                   <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Saída de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'saida' })}>−</Botao>
                   <div className="min-w-[3ch] text-center">
                     <div className={`font-titulo text-[22px] font-bold ${lw ? 'text-erro' : ''}`}>{fq(i.qtd)}</div>
@@ -170,16 +186,11 @@ function Itens() {
                   </div>
                   <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Entrada de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'entrada' })}>+</Botao>
                 </div>
-              </div>
-              {i.minimo != null && (
-                <div className="mt-1.5 h-2 overflow-hidden rounded-md bg-borda">
-                  <i className={`block h-full ${lw ? 'bg-erro' : 'bg-cobre'}`} style={{ width: `${pct}%` }} />
-                </div>
-              )}
-            </Card>
-          )
-        })}
-      </Grade>
+              </Linha>
+            )
+          })}
+        </Tabela>
+      )}
 
       {editando && (
         <Formulario

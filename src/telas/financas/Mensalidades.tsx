@@ -9,9 +9,10 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Grade, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Linha, Pill, Tabela, Titulo } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
+const COLS_MENS = 'lg:grid-cols-[minmax(0,2fr)_8rem_minmax(0,1.5fr)_minmax(0,2.2fr)]'
 
 export default function Mensalidades({ mes }: { mes: string }) {
   const { data: filhos = [] } = useFilhos()
@@ -83,22 +84,26 @@ export default function Mensalidades({ mes }: { mes: string }) {
 
       <Titulo>Filhos <span className="text-suave">({lista.length})</span></Titulo>
       {!lista.length && <Card className="text-center text-suave">Nenhum filho ativo neste mês.</Card>}
-      <Grade>
+      {lista.length > 0 && (
+      <Tabela cols={COLS_MENS} cab={['Filho', 'Situação', 'Pagamento', '']}>
       {lista.map((f) => {
         const m = achar(f.id, mes)
         return (
-          <Card key={f.id}>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="font-bold">{f.nome}</div>
-                {m?.situacao === 'pago' && <div className="text-sm text-suave">{reais(m.valor)} em {br(m.data)}</div>}
-                {m?.situacao === 'nao_devido' && <div className="text-sm text-suave">Não devido{m.motivo ? `: ${m.motivo}` : ''}</div>}
-              </div>
+          <Linha key={f.id} cols={COLS_MENS}>
+            <div className="min-w-0 flex-1 font-bold">{f.nome}</div>
+            <div className="shrink-0">
               <Pill tom={m?.situacao === 'pago' ? 'ok' : m ? undefined : 'erro'}>
                 {m?.situacao === 'pago' ? '✓ Pago' : m ? 'Não devido' : 'Pendente'}
               </Pill>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            {(m?.situacao === 'pago' || m?.situacao === 'nao_devido') ? (
+              <div className="basis-full text-sm text-suave lg:basis-auto">
+                {m.situacao === 'pago' ? `${reais(m.valor)} em ${br(m.data)}` : `Não devido${m.motivo ? `: ${m.motivo}` : ''}`}
+              </div>
+            ) : (
+              <div className="hidden lg:block" />
+            )}
+            <div className="flex basis-full flex-wrap gap-1.5 lg:basis-auto lg:justify-end">
               {!m && (
                 <>
                   <Botao edita className={pequeno} onClick={() => setAcao({ tipo: 'pagar', filho: f })}>Pagar</Botao>
@@ -132,10 +137,11 @@ export default function Mensalidades({ mes }: { mes: string }) {
                 </Botao>
               )}
             </div>
-          </Card>
+          </Linha>
         )
       })}
-      </Grade>
+      </Tabela>
+      )}
 
       {acao?.tipo === 'pagar' && (
         <Formulario

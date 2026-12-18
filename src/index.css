@@ -67,3 +67,6 @@ body {
   outline: 3px solid var(--ac);
   outline-offset: 2px;
 }
+
+/* Janela que sobe do rodapé: no celular encolhe quando o teclado abre (dvh). */
+.folha { max-height: 92vh; max-height: 92dvh; }
