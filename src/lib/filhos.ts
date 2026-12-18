@@ -165,10 +165,11 @@ export function useEwos(filhoId: string, ativoParaIya: boolean) {
 
 // ---------- gravações ----------
 
-function useMudar<T>(fn: (x: T) => Promise<void>, chaves: string[][]) {
+function useMudar<T>(fn: (x: T) => Promise<void>, chaves: string[][], aviso: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: fn,
+    meta: { aviso },
     onSuccess: () => chaves.forEach((k) => qc.invalidateQueries({ queryKey: k })),
   })
 }
@@ -180,21 +181,21 @@ const ok = ({ error }: { error: unknown }) => {
 export const useSalvarFilho = () =>
   useMudar(async ({ id, dados }: { id?: string; dados: Valores }) => {
     ok(id ? await supabase.from('filhos').update(dados).eq('id', id) : await supabase.from('filhos').insert(dados))
-  }, [['filhos']])
+  }, [['filhos']], 'Ficha salva')
 
 export const useExcluirFilho = () =>
-  useMudar(async (id: string) => ok(await supabase.from('filhos').delete().eq('id', id)), [['filhos'], ['obrigacoes']])
+  useMudar(async (id: string) => ok(await supabase.from('filhos').delete().eq('id', id)), [['filhos'], ['obrigacoes']], 'Filho(a) excluído(a)')
 
 export const useImportarFilhos = () =>
-  useMudar(async (linhas: Valores[]) => ok(await supabase.from('filhos').insert(linhas.map((v) => paraBanco(v)))), [['filhos']])
+  useMudar(async (linhas: Valores[]) => ok(await supabase.from('filhos').insert(linhas.map((v) => paraBanco(v)))), [['filhos']], 'Importação concluída')
 
 export const useSalvarRegistro = () =>
   useMudar(async ({ id, dados }: { id?: string; dados: Valores }) => {
     ok(id ? await supabase.from('registros').update(dados).eq('id', id) : await supabase.from('registros').insert(dados))
-  }, [['registros']])
+  }, [['registros']], 'Registro salvo')
 
 export const useExcluirRegistro = () =>
-  useMudar(async (id: string) => ok(await supabase.from('registros').delete().eq('id', id)), [['registros']])
+  useMudar(async (id: string) => ok(await supabase.from('registros').delete().eq('id', id)), [['registros']], 'Registro excluído')
 
 export const useAlternarObrigacao = () =>
   useMudar(async ({ filho_id, anos, paga }: { filho_id: string; anos: number; paga: boolean }) => {
@@ -203,12 +204,12 @@ export const useAlternarObrigacao = () =>
         ? await supabase.from('obrigacoes_pagas').delete().eq('filho_id', filho_id).eq('anos', anos)
         : await supabase.from('obrigacoes_pagas').insert({ filho_id, anos, data_pagamento: hoje() }),
     )
-  }, [['obrigacoes']])
+  }, [['obrigacoes']], 'Obrigação atualizada')
 
 export const useSalvarEwos = () =>
   useMudar(async ({ filho_id, ewos }: { filho_id: string; ewos: string }) => {
     ok(await supabase.from('filhos_privado').upsert({ filho_id, ewos }))
-  }, [['ewos']])
+  }, [['ewos']], 'Ewós salvos')
 
 export const linkWhats = (tel: string | null, msg: string) => {
   let d = String(tel ?? '').replace(/\D/g, '')

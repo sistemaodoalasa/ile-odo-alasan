@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { converter, normalizar, type Campo, type Valores } from '../lib/campos'
+import { converter, mensagemErro, normalizar, type Campo, type Valores } from '../lib/campos'
 import { baixar, gerarCSV, lerArquivo, parseCSV } from '../lib/csv'
 import Folha from './Folha'
 import { Botao, Card } from './ui'
@@ -74,7 +74,7 @@ export default function Importador({ titulo, entidade, campos, onImportar, onFec
       await onImportar(res.validas)
       setEstado('pronto')
     } catch (err) {
-      setErro('A importação falhou. ' + (err instanceof Error ? err.message : ''))
+      setErro('A importação falhou. ' + mensagemErro(err))
       setEstado('escolher')
     }
   }

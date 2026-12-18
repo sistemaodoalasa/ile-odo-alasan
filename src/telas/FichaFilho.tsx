@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from '../lib/auth'
 import type { Campo } from '../lib/campos'
 import { useParametros } from '../lib/config'
-import { anosDesde, br, hoje } from '../lib/datas'
+import { addMes, anosDesde, br, hoje, mesAtual, mesCurto, mesesEntre } from '../lib/datas'
+import { ativoNoMes, indexarMensalidades, reais, useMensalidades } from '../lib/financas'
 import {
   camposFilho, linkWhats, obrigacoesDe, paraBanco, paraFormulario,
   useAlternarObrigacao, useEwos, useExcluirFilho, useExcluirRegistro, useFilhos,
@@ -154,6 +155,8 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
         <Card className="text-center text-suave">Nenhum registro. Use + Registro para anotar deká, cargos, bori, ebós…</Card>
       )}
 
+      <HistoricoMensalidades filhoId={f.id} />
+
       {extras.length > 0 && (
         <>
           <Titulo>Campos extras</Titulo>
@@ -196,6 +199,44 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
           onFechar={() => setRegistro(null)}
         />
       )}
+    </>
+  )
+}
+
+/** Últimos 12 meses de mensalidade do filho. */
+function HistoricoMensalidades({ filhoId }: { filhoId: string }) {
+  const { data: ms = [] } = useMensalidades()
+  const { data: filhos = [] } = useFilhos()
+  const { data: p } = useParametros()
+  const f = filhos.find((x) => x.id === filhoId)
+  if (!f || !p) return null
+
+  const achar = indexarMensalidades(ms)
+  const atual = mesAtual()
+  const meses = mesesEntre(addMes(atual, -11), atual).filter((m) => ativoNoMes(f, m))
+  const pagos = ms.filter((m) => m.filho_id === filhoId && m.situacao === 'pago')
+  const total = pagos.reduce((s, m) => s + Number(m.valor ?? 0), 0)
+
+  return (
+    <>
+      <Titulo>Mensalidades</Titulo>
+      <Card>
+        <div className="flex flex-wrap gap-1.5">
+          {meses.map((m) => {
+            const r = achar(filhoId, m)
+            const conta = m >= p.financas.inicio_mensalidades
+            const aberto = !r && conta && m < atual
+            return (
+              <Pill key={m} tom={r?.situacao === 'pago' ? 'ok' : aberto ? 'erro' : undefined}>
+                {mesCurto(m)} {r?.situacao === 'pago' ? '✓' : r ? '—' : aberto ? '✗' : ''}
+              </Pill>
+            )
+          })}
+        </div>
+        <div className="mt-1.5 text-sm text-suave">
+          ✓ pago · — não devido · ✗ em aberto. Total pago desde o início: <b>{reais(total)}</b>
+        </div>
+      </Card>
     </>
   )
 }

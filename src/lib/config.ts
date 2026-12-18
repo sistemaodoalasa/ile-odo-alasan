@@ -9,6 +9,7 @@ export type Parametros = {
     excedente_vira_doacao: boolean
     saldo_inicial: number
     meses_projecao: number
+    inicio_mensalidades: string // AAAA-MM: antes disso não conta como atraso
     categorias_gasto: string[]
   }
   buzios: {
@@ -41,6 +42,7 @@ export function useSalvarParametros() {
       const { error } = await supabase.from('config').update({ parametros }).eq('id', true)
       if (error) throw error
     },
+    meta: { aviso: 'Configurações salvas' },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['config'] }),
   })
 }

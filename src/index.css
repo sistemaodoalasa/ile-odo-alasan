@@ -43,6 +43,18 @@ body {
   font: 16px/1.5 var(--font-corpo);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-entra {
+    animation: aviso-entra 0.2s ease-out;
+  }
+  @keyframes aviso-entra {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--ac);
   outline-offset: 2px;

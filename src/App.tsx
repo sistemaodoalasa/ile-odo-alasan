@@ -8,6 +8,8 @@ import Inicio from './telas/Inicio'
 import EmBreve from './telas/EmBreve'
 import Configuracoes from './telas/Configuracoes'
 import Filhos from './telas/Filhos'
+import Financas from './telas/financas/Financas'
+import Agenda from './telas/Agenda'
 
 const FASE: Partial<Record<Aba, number>> = { filhos: 1, agenda: 1, financas: 1, buzios: 2, estoque: 2, festas: 3 }
 
@@ -59,10 +61,12 @@ export default function App() {
     <div className="pb-[calc(78px+env(safe-area-inset-bottom))]">
       <Cabecalho onConfig={ehIya ? () => setAba('config') : undefined} />
       <main className="mx-auto max-w-[640px] px-3">
-        {aba === 'inicio' && <Inicio />}
+        {aba === 'inicio' && <Inicio irPara={setAba} />}
         {aba === 'config' && ehIya && <Configuracoes />}
         {aba === 'filhos' && <Filhos />}
-        {!['inicio', 'config', 'filhos'].includes(aba) && <EmBreve titulo={label} fase={FASE[aba] ?? 1} />}
+        {aba === 'financas' && <Financas />}
+        {aba === 'agenda' && <Agenda />}
+        {!['inicio', 'config', 'filhos', 'financas', 'agenda'].includes(aba) && <EmBreve titulo={label} fase={FASE[aba] ?? 1} />}
       </main>
       <NavInferior aba={aba} onTroca={setAba} />
     </div>

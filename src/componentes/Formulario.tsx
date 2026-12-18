@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Campo, Valores } from '../lib/campos'
-import { limpar } from '../lib/campos'
+import { limpar, mensagemErro } from '../lib/campos'
+import { confirmar } from '../lib/avisos'
 import Folha from './Folha'
 import { Botao } from './ui'
 
@@ -24,7 +25,6 @@ export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onE
   })
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
-  const [confirmaExcluir, setConfirmaExcluir] = useState(false)
 
   const muda = (k: string, x: unknown) => setV((a) => ({ ...a, [k]: x }))
 
@@ -38,20 +38,20 @@ export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onE
       await onSalvar(limpar(campos, v))
       onFechar()
     } catch (err) {
-      setErro('Não foi possível salvar. ' + (err instanceof Error ? err.message : ''))
+      setErro('Não foi possível salvar. ' + mensagemErro(err))
     } finally {
       setOcupado(false)
     }
   }
 
   async function excluir() {
-    if (!confirmaExcluir) return setConfirmaExcluir(true)
+    if (!(await confirmar({ titulo: 'Excluir?', texto: `${titulo}. Isso não pode ser desfeito.`, botao: 'Excluir', perigo: true }))) return
     setOcupado(true)
     try {
       await onExcluir?.()
       onFechar()
     } catch (err) {
-      setErro('Não foi possível excluir. ' + (err instanceof Error ? err.message : ''))
+      setErro('Não foi possível excluir. ' + mensagemErro(err))
       setOcupado(false)
     }
   }
@@ -71,7 +71,7 @@ export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onE
           <Botao type="button" variante="leve" onClick={onFechar}>Cancelar</Botao>
           {onExcluir && (
             <Botao type="button" onClick={excluir} disabled={ocupado} className="ml-auto bg-erro">
-              {confirmaExcluir ? 'Toque de novo para excluir' : 'Excluir'}
+              Excluir
             </Botao>
           )}
         </div>
@@ -144,7 +144,8 @@ function CampoForm({ c, valor, muda }: { c: Campo; valor: unknown; muda: (x: unk
           <input
             id={id}
             className={input}
-            type={c.tipo === 'data' ? 'date' : c.tipo === 'tel' ? 'tel' : 'text'}
+            type={c.tipo === 'data' ? 'date' : c.tipo === 'mes' ? 'month' : c.tipo === 'hora' ? 'time' : c.tipo === 'tel' ? 'tel' : c.tipo === 'senha' ? 'password' : 'text'}
+            autoComplete={c.tipo === 'senha' ? 'new-password' : undefined}
             inputMode={c.tipo === 'numero' ? 'decimal' : undefined}
             list={c.tipo === 'lista' ? 'dl_' + c.k : undefined}
             value={c.tipo === 'data' ? txt.slice(0, 10) : txt}

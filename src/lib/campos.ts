@@ -10,7 +10,7 @@ import { lerData } from './datas'
  * - sim: verdadeiro/falso
  * - multi: várias opções (text[]); na planilha, separadas por vírgula ou |
  */
-export type TipoCampo = 'texto' | 'area' | 'tel' | 'data' | 'numero' | 'lista' | 'escolha' | 'sim' | 'multi'
+export type TipoCampo = 'texto' | 'area' | 'tel' | 'senha' | 'data' | 'mes' | 'hora' | 'numero' | 'lista' | 'escolha' | 'sim' | 'multi'
 
 export type Campo = {
   k: string
@@ -48,6 +48,17 @@ export function converter(c: Campo, bruto: string): [unknown, string | null] {
       const d = lerData(t)
       return d ? [d, null] : [null, `${c.rotulo}: data inválida "${t}"`]
     }
+    case 'mes': {
+      // aceita AAAA-MM ou MM/AAAA
+      let ano = '', mes = ''
+      const a = t.match(/^(\d{4})-(\d{1,2})$/)
+      const b = t.match(/^(\d{1,2})\/(\d{4})$/)
+      if (a) [ano, mes] = [a[1], a[2]]
+      else if (b) [ano, mes] = [b[2], b[1]]
+      return ano && +mes >= 1 && +mes <= 12
+        ? [`${ano}-${mes.padStart(2, '0')}`, null]
+        : [null, `${c.rotulo}: mês inválido "${t}"`]
+    }
     case 'numero': {
       const n = numero(t)
       return n === null ? [null, `${c.rotulo}: número inválido "${t}"`] : [n, null]
@@ -63,6 +74,14 @@ export function converter(c: Campo, bruto: string): [unknown, string | null] {
     default:
       return [t, null]
   }
+}
+
+/** Texto legível de qualquer erro (os do Supabase não são instâncias de Error). */
+export function mensagemErro(err: unknown): string {
+  if (!err) return ''
+  if (typeof err === 'string') return err
+  const e = err as { message?: string; details?: string; hint?: string }
+  return [e.message, e.details, e.hint].filter(Boolean).join(' — ') || String(err)
 }
 
 /** Valor vazio → null, para o banco. */
