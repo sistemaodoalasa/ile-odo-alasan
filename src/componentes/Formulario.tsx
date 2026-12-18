@@ -1,0 +1,161 @@
+import { useState, type FormEvent } from 'react'
+import type { Campo, Valores } from '../lib/campos'
+import { limpar } from '../lib/campos'
+import Folha from './Folha'
+import { Botao } from './ui'
+
+type Props = {
+  titulo: string
+  campos: Campo[]
+  inicial?: Valores
+  onSalvar: (v: Valores) => Promise<void> | void
+  onExcluir?: () => Promise<void> | void
+  onFechar: () => void
+}
+
+const input = 'mt-1 mb-2 block w-full rounded-[10px] border border-borda bg-fundo px-3 py-2.5 text-base text-tinta'
+
+/** Formulário genérico desenhado a partir de uma lista de campos. */
+export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onExcluir, onFechar }: Props) {
+  const [v, setV] = useState<Valores>(() => {
+    const o: Valores = {}
+    for (const c of campos) o[c.k] = inicial[c.k] ?? (c.tipo === 'multi' ? [] : c.tipo === 'sim' ? false : '')
+    return o
+  })
+  const [erro, setErro] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const [confirmaExcluir, setConfirmaExcluir] = useState(false)
+
+  const muda = (k: string, x: unknown) => setV((a) => ({ ...a, [k]: x }))
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    const falta = campos.find((c) => c.obrigatorio && !String(v[c.k] ?? '').trim())
+    if (falta) return setErro(`Preencha: ${falta.rotulo}`)
+    setErro('')
+    setOcupado(true)
+    try {
+      await onSalvar(limpar(campos, v))
+      onFechar()
+    } catch (err) {
+      setErro('Não foi possível salvar. ' + (err instanceof Error ? err.message : ''))
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  async function excluir() {
+    if (!confirmaExcluir) return setConfirmaExcluir(true)
+    setOcupado(true)
+    try {
+      await onExcluir?.()
+      onFechar()
+    } catch (err) {
+      setErro('Não foi possível excluir. ' + (err instanceof Error ? err.message : ''))
+      setOcupado(false)
+    }
+  }
+
+  return (
+    <Folha titulo={titulo} onFechar={onFechar}>
+      <form onSubmit={enviar} noValidate>
+        {campos.map((c) => (
+          <div key={c.k}>
+            {c.secao && <div className="mt-3.5 mb-1 border-t border-borda pt-2.5 font-titulo text-[15px] font-bold text-marrom">{c.secao}</div>}
+            <CampoForm c={c} valor={v[c.k]} muda={(x) => muda(c.k, x)} />
+          </div>
+        ))}
+        {erro && <p className="text-sm text-erro">{erro}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Botao type="submit" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Salvar'}</Botao>
+          <Botao type="button" variante="leve" onClick={onFechar}>Cancelar</Botao>
+          {onExcluir && (
+            <Botao type="button" onClick={excluir} disabled={ocupado} className="ml-auto bg-erro">
+              {confirmaExcluir ? 'Toque de novo para excluir' : 'Excluir'}
+            </Botao>
+          )}
+        </div>
+      </form>
+    </Folha>
+  )
+}
+
+function CampoForm({ c, valor, muda }: { c: Campo; valor: unknown; muda: (x: unknown) => void }) {
+  const id = 'f_' + c.k
+  const rotulo = (
+    <>
+      {c.rotulo}
+      {c.obrigatorio && ' *'}
+      {c.dica && <span className="block text-xs">{c.dica}</span>}
+    </>
+  )
+  const txt = valor == null ? '' : String(valor)
+
+  switch (c.tipo) {
+    case 'sim':
+      return (
+        <label className="my-2 flex items-center gap-2.5 text-base text-tinta">
+          <input type="checkbox" className="h-[22px] w-[22px] accent-[var(--br)]" checked={!!valor} onChange={(e) => muda(e.target.checked)} />
+          {c.rotulo}
+        </label>
+      )
+    case 'multi': {
+      const lista = Array.isArray(valor) ? (valor as string[]) : []
+      return (
+        <fieldset className="mb-2 border-0 p-0">
+          <legend className="text-sm text-suave">{rotulo}</legend>
+          <div className="mt-1 grid grid-cols-2 gap-x-2 rounded-[10px] border border-borda px-2.5 py-1.5">
+            {c.opcoes?.map((o) => (
+              <label key={o} className="my-1 flex items-center gap-2 text-[15px]">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-[var(--br)]"
+                  checked={lista.includes(o)}
+                  onChange={(e) => muda(e.target.checked ? [...lista, o] : lista.filter((x) => x !== o))}
+                />
+                {o}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )
+    }
+    case 'escolha':
+      return (
+        <label htmlFor={id} className="block text-sm text-suave">
+          {rotulo}
+          <select id={id} className={input} value={txt} onChange={(e) => muda(e.target.value)}>
+            <option value="">—</option>
+            {c.opcoes?.map((o) => <option key={o}>{o}</option>)}
+          </select>
+        </label>
+      )
+    case 'area':
+      return (
+        <label htmlFor={id} className="block text-sm text-suave">
+          {rotulo}
+          <textarea id={id} rows={3} className={input} value={txt} onChange={(e) => muda(e.target.value)} />
+        </label>
+      )
+    default:
+      return (
+        <label htmlFor={id} className="block text-sm text-suave">
+          {rotulo}
+          <input
+            id={id}
+            className={input}
+            type={c.tipo === 'data' ? 'date' : c.tipo === 'tel' ? 'tel' : 'text'}
+            inputMode={c.tipo === 'numero' ? 'decimal' : undefined}
+            list={c.tipo === 'lista' ? 'dl_' + c.k : undefined}
+            value={c.tipo === 'data' ? txt.slice(0, 10) : txt}
+            onChange={(e) => muda(e.target.value)}
+          />
+          {c.tipo === 'lista' && (
+            <datalist id={'dl_' + c.k}>
+              {c.opcoes?.map((o) => <option key={o} value={o} />)}
+            </datalist>
+          )}
+        </label>
+      )
+  }
+}

@@ -7,6 +7,7 @@ import Login from './telas/Login'
 import Inicio from './telas/Inicio'
 import EmBreve from './telas/EmBreve'
 import Configuracoes from './telas/Configuracoes'
+import Filhos from './telas/Filhos'
 
 const FASE: Partial<Record<Aba, number>> = { filhos: 1, agenda: 1, financas: 1, buzios: 2, estoque: 2, festas: 3 }
 
@@ -60,7 +61,8 @@ export default function App() {
       <main className="mx-auto max-w-[640px] px-3">
         {aba === 'inicio' && <Inicio />}
         {aba === 'config' && ehIya && <Configuracoes />}
-        {aba !== 'inicio' && aba !== 'config' && <EmBreve titulo={label} fase={FASE[aba] ?? 1} />}
+        {aba === 'filhos' && <Filhos />}
+        {!['inicio', 'config', 'filhos'].includes(aba) && <EmBreve titulo={label} fase={FASE[aba] ?? 1} />}
       </main>
       <NavInferior aba={aba} onTroca={setAba} />
     </div>

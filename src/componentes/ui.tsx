@@ -34,6 +34,11 @@ export function Campo({ rotulo, ...p }: InputHTMLAttributes<HTMLInputElement> & 
   )
 }
 
+export function Pill({ children, tom }: { children: ReactNode; tom?: 'ok' | 'erro' }) {
+  const cor = tom === 'ok' ? 'bg-ok/20 text-ok' : tom === 'erro' ? 'bg-erro/20 text-erro' : 'bg-borda text-tinta'
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-[13px] font-bold ${cor}`}>{children}</span>
+}
+
 export function Aviso({ children }: { children: ReactNode }) {
   return <div className="my-2 rounded-[14px] bg-marrom px-3.5 py-3 text-[#fff3ea]">{children}</div>
 }
