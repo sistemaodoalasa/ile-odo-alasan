@@ -3,14 +3,18 @@ name: Backup semanal
 on:
   schedule:
     - cron: '0 6 * * 0' # domingo, 03:00 em Brasília
-  workflow_dispatch: # permite rodar na mão pela aba Actions
+  workflow_dispatch:
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Instalar age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Instalar age (versão atual)
+        run: |
+          curl -fsSL "https://dl.filippo.io/age/latest?for=linux/amd64" -o age.tar.gz
+          tar -xzf age.tar.gz
+          sudo mv age/age age/age-keygen /usr/local/bin/
+          age --version
 
       - name: Gerar dump criptografado
         env:
@@ -18,8 +22,9 @@ jobs:
           AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
         run: |
           set -euo pipefail
+          if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL vazia"; exit 1; fi
+          if [ -z "$AGE_RECIPIENT" ]; then echo "AGE_RECIPIENT vazia"; exit 1; fi
           ARQ="backup-$(date -u +%Y-%m-%d).sql.gz.age"
-          # pg_dump 17 também copia bancos em versões anteriores do Postgres.
           docker run --rm postgres:17 pg_dump "$DB_URL" \
               --no-owner --no-privileges --schema=public --schema=auth \
             | gzip -9 | age -r "$AGE_RECIPIENT" > "$ARQ"
@@ -30,7 +35,7 @@ jobs:
       - name: Enviar para o repositório de backups
         env:
           TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
-          REPO: ${{ vars.BACKUP_REPO }}
+          REPO: sistemaodoalasa/ile-odo-alasan-backups
         run: |
           set -euo pipefail
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" backups
