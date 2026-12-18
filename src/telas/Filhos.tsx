@@ -41,8 +41,8 @@ export default function Filhos() {
           Filhos da casa <span className="text-suave">({nAtivos})</span>
         </Titulo>
         <div className="flex gap-2">
-          <Botao variante="leve" onClick={() => setImportando(true)}>Importar</Botao>
-          <Botao onClick={() => setNovo(true)}>+ Novo</Botao>
+          <Botao edita variante="leve" onClick={() => setImportando(true)}>Importar</Botao>
+          <Botao edita onClick={() => setNovo(true)}>+ Novo</Botao>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { pode, resumoPermissoes } from '../lib/permissoes'
 import { useState } from 'react'
 import { itensDoDia, useEventos } from '../lib/agenda'
 import { itensBuzios, useClientes, useJogos } from '../lib/buzios'
@@ -14,7 +15,7 @@ import type { Aba } from '../componentes/NavInferior'
 import { tarefasAtrasadas, useFestas } from '../lib/festas'
 import { baixo, fq, useItens } from '../lib/estoque'
 
-const NOME_PAPEL = { iya: 'Iyá (dona da casa)', admin: 'Administrador(a)', membro: 'Membro' }
+const NOME_PAPEL = { iya: 'Iyá (dona da casa)', admin: 'Equipe da casa', membro: 'Membro' }
 
 export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
   const { perfil, sair } = useAuth()
@@ -47,7 +48,7 @@ export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
   const fontes = { eventos, filhos, contas, lancamentos: ls, festas, buzios: itensBuzios(jogos, clientes, filhos) }
   const avisos = [...itensDoDia(dia(0), fontes).map((x) => ['Hoje', x] as const), ...itensDoDia(dia(1), fontes).map((x) => ['Amanhã', x] as const)]
   const proximos = Array.from({ length: 29 }, (_, i) => dia(i + 2)).flatMap((d) => itensDoDia(d, fontes).map((x) => [d, x] as const))
-  const atrasadas = filhos.filter((f) => ativo(f) && obrigacoesDe(f, pagas?.get(f.id)).some((o) => o.atrasada))
+  const atrasadas = pode(perfil, 'filhos') ? filhos.filter((f) => ativo(f) && obrigacoesDe(f, pagas?.get(f.id)).some((o) => o.atrasada)) : []
   const tarefas = tarefasAtrasadas(festas)
   const acabando = itens.filter(baixo)
 
@@ -106,6 +107,7 @@ export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
       </div>
 
       <div>
+      {pode(perfil, 'financas') && <>
       <Titulo>{MESES[+mes.slice(5) - 1]}</Titulo>
       <button className="block w-full text-left" onClick={() => irPara('financas')}>
         <Card>
@@ -134,9 +136,10 @@ export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
           </div>
         </Card>
       </button>
+      </>}
 
       <Titulo>Próximos 30 dias</Titulo>
-      <button className="block w-full text-left" onClick={() => irPara('agenda')}>
+      <button className="block w-full text-left" onClick={() => pode(perfil, 'agenda') && irPara('agenda')}>
         <Card>
           {proximos.length ? (
             proximos.slice(0, 12).map(([d, x], i) => (
@@ -158,6 +161,7 @@ export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
       <Card>
         <div className="text-sm text-suave">Você entrou como</div>
         <div className="font-bold">{perfil && NOME_PAPEL[perfil.papel]}</div>
+        {perfil && perfil.papel !== 'iya' && <div className="text-sm">{resumoPermissoes(perfil)}</div>}
         <div className="text-sm text-suave">{perfil?.email}</div>
         <div className="mt-2 flex flex-wrap gap-2">
           <Botao variante="leve" className="min-h-9 py-1.5 text-sm" onClick={() => setTrocarSenha(true)}>Trocar minha senha</Botao>

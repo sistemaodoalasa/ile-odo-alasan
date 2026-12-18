@@ -56,7 +56,7 @@ export default function ContasFixas({ mes }: { mes: string }) {
             <div className="font-titulo text-2xl font-bold text-ok">{reais(pago)}</div>
           </div>
         </div>
-        <Botao className={`mt-2 ${pequeno}`} onClick={() => setEditando('nova')}>+ Conta fixa</Botao>
+        <Botao edita className={`mt-2 ${pequeno}`} onClick={() => setEditando('nova')}>+ Conta fixa</Botao>
       </Card>
 
       {!doMes.length && <Card className="text-center text-suave">Nenhuma conta fixa em {nomeMes(mes)}.</Card>}
@@ -76,11 +76,11 @@ export default function ContasFixas({ mes }: { mes: string }) {
             </div>
             <div className="mt-2">
               {l ? (
-                <Botao variante="leve" className={pequeno} onClick={async () => (await confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.descricao}, ${nomeMes(mes)}.`, botao: 'Desfazer', perigo: true })) && desfazer.mutate({ conta_id: c.id, mes })}>
+                <Botao edita variante="leve" className={pequeno} onClick={async () => (await confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.descricao}, ${nomeMes(mes)}.`, botao: 'Desfazer', perigo: true })) && desfazer.mutate({ conta_id: c.id, mes })}>
                   Desfazer
                 </Botao>
               ) : (
-                <Botao className={pequeno} onClick={() => setPagando(c)}>Marcar como paga</Botao>
+                <Botao edita className={pequeno} onClick={() => setPagando(c)}>Marcar como paga</Botao>
               )}
             </div>
           </Card>

@@ -1,3 +1,4 @@
+import { useEdita } from '../lib/permissoes'
 import { useState, type FormEvent } from 'react'
 import type { Campo, Valores } from '../lib/campos'
 import { limpar, mensagemErro } from '../lib/campos'
@@ -23,6 +24,7 @@ export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onE
     for (const c of campos) o[c.k] = inicial[c.k] ?? (c.tipo === 'multi' ? [] : c.tipo === 'sim' ? false : '')
     return o
   })
+  const edita = useEdita()
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -59,17 +61,20 @@ export default function Formulario({ titulo, campos, inicial = {}, onSalvar, onE
   return (
     <Folha titulo={titulo} onFechar={onFechar}>
       <form onSubmit={enviar} noValidate>
+        {!edita && <p className="mt-0 rounded-[10px] bg-borda px-3 py-2 text-sm">Você só tem permissão para ver este módulo.</p>}
+        <fieldset disabled={!edita} className="m-0 min-w-0 border-0 p-0">
         {campos.map((c) => (
           <div key={c.k}>
             {c.secao && <div className="mt-3.5 mb-1 border-t border-borda pt-2.5 font-titulo text-[15px] font-bold text-marrom">{c.secao}</div>}
             <CampoForm c={c} valor={v[c.k]} muda={(x) => muda(c.k, x)} />
           </div>
         ))}
+        </fieldset>
         {erro && <p className="text-sm text-erro">{erro}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Botao type="submit" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Salvar'}</Botao>
-          <Botao type="button" variante="leve" onClick={onFechar}>Cancelar</Botao>
-          {onExcluir && (
+          {edita && <Botao type="submit" disabled={ocupado}>{ocupado ? 'Salvando…' : 'Salvar'}</Botao>}
+          <Botao type="button" variante="leve" onClick={onFechar}>{edita ? 'Cancelar' : 'Fechar'}</Botao>
+          {edita && onExcluir && (
             <Botao type="button" onClick={excluir} disabled={ocupado} className="ml-auto bg-erro">
               Excluir
             </Botao>

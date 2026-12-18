@@ -79,7 +79,7 @@ export default function Festas() {
     <>
       <div className="mt-4 flex items-center justify-between gap-2">
         <Titulo>Ajodúns e festejos</Titulo>
-        <Botao onClick={() => setNovo({ tipo: p.festas.tipos[1] ?? p.festas.tipos[0] })}>+ Festa</Botao>
+        <Botao edita onClick={() => setNovo({ tipo: p.festas.tipos[1] ?? p.festas.tipos[0] })}>+ Festa</Botao>
       </div>
 
       {chegando.length > 0 && (
@@ -97,6 +97,7 @@ export default function Festas() {
                     </div>
                   </div>
                   <Botao
+                    edita
                     className="min-h-9 shrink-0 py-1.5 text-sm"
                     onClick={() =>
                       setNovo({ tipo: 'Ajodún', nome: `Ajodún de ${x.anos} ${x.anos > 1 ? 'anos' : 'ano'} de ${x.filho.nome}`, data: x.data, orixa: x.filho.orixa ?? '', filho_nome: x.filho.nome })

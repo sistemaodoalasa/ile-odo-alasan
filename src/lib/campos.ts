@@ -80,7 +80,8 @@ export function converter(c: Campo, bruto: string): [unknown, string | null] {
 export function mensagemErro(err: unknown): string {
   if (!err) return ''
   if (typeof err === 'string') return err
-  const e = err as { message?: string; details?: string; hint?: string }
+  const e = err as { message?: string; details?: string; hint?: string; code?: string }
+  if (e.code === '42501' || /row-level security/i.test(e.message ?? '')) return 'Você não tem permissão para alterar este módulo.'
   return [e.message, e.details, e.hint].filter(Boolean).join(' — ') || String(err)
 }
 

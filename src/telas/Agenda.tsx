@@ -95,7 +95,7 @@ export default function Agenda() {
       <div className="lg:pt-2">
       <div className="flex items-center justify-between gap-2">
         <Titulo>{br(dia)}</Titulo>
-        <Botao className="min-h-9 py-1.5 text-sm" onClick={() => setEditando('novo')}>+ Compromisso</Botao>
+        <Botao edita className="min-h-9 py-1.5 text-sm" onClick={() => setEditando('novo')}>+ Compromisso</Botao>
       </div>
       {itens.length ? (
         itens.map((it, i) =>

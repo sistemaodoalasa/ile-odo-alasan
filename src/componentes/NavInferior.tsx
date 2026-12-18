@@ -58,10 +58,10 @@ export const ABAS: { id: Exclude<Aba, 'config'>; rotulo: string }[] = [
   { id: 'estoque', rotulo: 'Estoque' },
 ]
 
-export default function NavInferior({ aba, onTroca }: { aba: Aba; onTroca: (a: Aba) => void }) {
+export default function NavInferior({ aba, onTroca, abas = ABAS }: { aba: Aba; onTroca: (a: Aba) => void; abas?: typeof ABAS }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] lg:hidden border-pessego bg-nav pb-[env(safe-area-inset-bottom)]">
-      {ABAS.map((a) => {
+      {abas.map((a) => {
         const ativa = aba === a.id
         return (
           <button

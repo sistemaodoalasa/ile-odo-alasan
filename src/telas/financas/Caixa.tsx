@@ -18,6 +18,9 @@ const ORIGEM: Record<string, string> = {
   mensalidade: 'Vem de Mensalidades. Para desfazer, use a aba Mensalidades.',
   conta_fixa: 'Vem de Contas fixas. Para desfazer, use a aba Contas fixas.',
   compra_filho: 'Vem de uma compra paga por filho. Para desfazer, exclua a compra na lista abaixo.',
+  festa: 'Contribuição de festa. Para desfazer, abra a festa no módulo Festas.',
+  festa_custo: 'Custo de festa. Para desfazer, abra a festa no módulo Festas.',
+  jogo: 'Vem de um jogo de búzios. Para desfazer, abra o jogo no módulo Búzios.',
 }
 
 export default function Caixa({ mes }: { mes: string }) {
@@ -97,9 +100,9 @@ export default function Caixa({ mes }: { mes: string }) {
           </div>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
-          <Botao className={pequeno} onClick={() => setForm('gasto')}>+ Gasto</Botao>
-          <Botao variante="leve" className={pequeno} onClick={() => setForm('entrada')}>+ Entrada / doação</Botao>
-          <Botao variante="leve" className={pequeno} onClick={() => setForm('compra')}>+ Compra paga por filho</Botao>
+          <Botao edita className={pequeno} onClick={() => setForm('gasto')}>+ Gasto</Botao>
+          <Botao edita variante="leve" className={pequeno} onClick={() => setForm('entrada')}>+ Entrada / doação</Botao>
+          <Botao edita variante="leve" className={pequeno} onClick={() => setForm('compra')}>+ Compra paga por filho</Botao>
         </div>
       </Card>
 
@@ -136,6 +139,7 @@ export default function Caixa({ mes }: { mes: string }) {
                 {c.partes.map((pt) => `${nomeFilho(pt.filho_id).split(' ')[0]}: ${reais(pt.valor)}`).join(' · ')}
               </div>
               <Botao
+                edita
                 variante="leve"
                 className={`mt-2 ${pequeno}`}
                 onClick={async () => (await confirmar({ titulo: 'Excluir esta compra?', texto: `"${c.descricao}" e os lançamentos dela saem do caixa.`, botao: 'Excluir', perigo: true })) && excluirCompra.mutate(c.id)}
@@ -186,6 +190,7 @@ export default function Caixa({ mes }: { mes: string }) {
           ) : (
             <div className="flex flex-wrap gap-2">
               <Botao
+                edita
                 className="bg-erro"
                 onClick={async () => {
                   if (!(await confirmar({ titulo: 'Excluir este lançamento?', texto: aberto.descricao, botao: 'Excluir', perigo: true }))) return
@@ -197,6 +202,7 @@ export default function Caixa({ mes }: { mes: string }) {
               </Botao>
               {aberto.grupo && (
                 <Botao
+                  edita
                   variante="leve"
                   onClick={async () => {
                     if (!(await confirmar({ titulo: 'Excluir todas as parcelas?', texto: 'Todas as parcelas deste gasto saem do caixa, inclusive as futuras.', botao: 'Excluir todas', perigo: true }))) return

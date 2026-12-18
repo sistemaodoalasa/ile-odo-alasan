@@ -1,3 +1,4 @@
+import { useEdita } from '../../lib/permissoes'
 import { useState } from 'react'
 import { br } from '../../lib/datas'
 import { somatoria, useAtualizarJogo, type Jogo, type Mapa } from '../../lib/buzios'
@@ -14,6 +15,8 @@ export default function FichaJogo({ jogo, nome, onFechar }: { jogo: Jogo; nome: 
   const muda = (k: 't' | 'l' | 'r' | 'b', v: string) => setMapa((m) => ({ ...m, [k]: v.replace(/\D/g, '').slice(0, 3) }))
   const mudaG = (i: number, v: string) =>
     setMapa((m) => ({ ...m, g: (m.g ?? []).map((x, j) => (j === i ? v.replace(/\D/g, '').slice(0, 3) : x)) }))
+
+  const edita = useEdita()
 
   async function guardar() {
     await salvar.mutateAsync({ id: jogo.id, dados: { nasc: nasc || null, mapa, disse: disse.trim() || null } })
@@ -37,6 +40,7 @@ export default function FichaJogo({ jogo, nome, onFechar }: { jogo: Jogo; nome: 
       <div className="font-titulo text-2xl font-bold">{nome}</div>
       <div className="text-suave">{jogo.data ? `Jogo em ${br(jogo.data)}` : 'Na fila de espera'}</div>
 
+      <fieldset disabled={!edita} className="m-0 min-w-0 border-0 p-0">
       <label className="mt-3 block text-sm text-suave">
         Data de nascimento
         <input type="date" value={nasc} onChange={(e) => setNasc(e.target.value)} className="mt-1 mb-2 block w-full rounded-[10px] border border-borda bg-fundo px-3 py-2.5 text-base text-tinta" />
@@ -66,9 +70,10 @@ export default function FichaJogo({ jogo, nome, onFechar }: { jogo: Jogo; nome: 
         O que o jogo disse
         <textarea rows={5} value={disse} onChange={(e) => setDisse(e.target.value)} className="mt-1 mb-2 block w-full rounded-[10px] border border-borda bg-fundo px-3 py-2.5 text-base text-tinta" />
       </label>
+      </fieldset>
 
       <div className="flex gap-2">
-        <Botao onClick={guardar} disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar ficha'}</Botao>
+        <Botao edita onClick={guardar} disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar ficha'}</Botao>
         <Botao variante="leve" onClick={onFechar}>Fechar</Botao>
       </div>
     </Folha>

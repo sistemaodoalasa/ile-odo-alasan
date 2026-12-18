@@ -101,8 +101,8 @@ export default function Mensalidades({ mes }: { mes: string }) {
             <div className="mt-2 flex flex-wrap gap-1.5">
               {!m && (
                 <>
-                  <Botao className={pequeno} onClick={() => setAcao({ tipo: 'pagar', filho: f })}>Pagar</Botao>
-                  <Botao variante="leve" className={pequeno} onClick={() => setAcao({ tipo: 'nao', filho: f })}>Não devido</Botao>
+                  <Botao edita className={pequeno} onClick={() => setAcao({ tipo: 'pagar', filho: f })}>Pagar</Botao>
+                  <Botao edita variante="leve" className={pequeno} onClick={() => setAcao({ tipo: 'nao', filho: f })}>Não devido</Botao>
                   {f.tel && (
                     <a className={`inline-flex items-center rounded-[10px] bg-[#25d366] font-bold text-[#0b2914] ${pequeno}`} href={linkWhats(f.tel, textoCobranca(f.nome, mes, minimo))} target="_blank" rel="noopener">
                       Cobrar
@@ -122,6 +122,7 @@ export default function Mensalidades({ mes }: { mes: string }) {
               )}
               {m && (
                 <Botao
+                  edita
                   variante="leve"
                   className={pequeno}
                   disabled={desfazer.isPending}

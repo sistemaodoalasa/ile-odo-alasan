@@ -1,3 +1,4 @@
+import { useEdita } from '../../lib/permissoes'
 import { br, hoje } from '../../lib/datas'
 import { linkWhats } from '../../lib/filhos'
 import { reais } from '../../lib/financas'
@@ -19,6 +20,7 @@ type Props = {
 export default function CartaoJogo({ j, nome, tel, ehFilho, mostrarNome = true, onEditar, onFicha }: Props) {
   const atualizar = useAtualizarJogo()
   const pagar = useAtualizarJogo('Pagamento atualizado')
+  const edita = useEdita()
   const t = hoje()
   const s = somatoria(j.nasc)
   const tom = j.situacao === 'Realizado' ? 'ok' : j.situacao === 'Marcado' || j.situacao === 'Na fila' ? undefined : 'erro'
@@ -52,7 +54,7 @@ export default function CartaoJogo({ j, nome, tel, ehFilho, mostrarNome = true, 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Botao className={pequeno} onClick={onFicha}>Ficha{s ? ` · ${s.l} | ${s.r}` : ''}</Botao>
         {j.situacao === 'Marcado' && j.data && j.data <= t && (
-          <Botao variante="leve" className={pequeno} disabled={atualizar.isPending} onClick={() => atualizar.mutate({ id: j.id, dados: { situacao: 'Realizado' } })}>
+          <Botao edita variante="leve" className={pequeno} disabled={atualizar.isPending} onClick={() => atualizar.mutate({ id: j.id, dados: { situacao: 'Realizado' } })}>
             Marcar realizado
           </Botao>
         )}
@@ -60,7 +62,7 @@ export default function CartaoJogo({ j, nome, tel, ehFilho, mostrarNome = true, 
           <Botao
             variante={j.pago ? 'cheio' : 'leve'}
             className={`${pequeno} ${j.pago ? 'bg-ok' : ''}`}
-            disabled={pagar.isPending}
+            disabled={pagar.isPending || !edita}
             onClick={() => pagar.mutate({ id: j.id, dados: { pago: !j.pago } })}
           >
             {j.pago ? '✓ Pago' : 'Não pago'}

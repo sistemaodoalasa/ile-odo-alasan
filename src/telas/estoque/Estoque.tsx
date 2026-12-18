@@ -1,3 +1,4 @@
+import { useEdita } from '../../lib/permissoes'
 import { useMemo, useState } from 'react'
 import type { Campo } from '../../lib/campos'
 import { useParametros } from '../../lib/config'
@@ -117,9 +118,9 @@ function Itens() {
           </div>
         </div>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Botao className={pequeno} onClick={() => setEditando('novo')}>+ Item</Botao>
-          <Botao variante="leve" className={pequeno} onClick={() => setImportando(true)}>Importar</Botao>
-          <Botao variante="leve" className={pequeno} onClick={() => setGerenciar(true)}>Almoxarifados</Botao>
+          <Botao edita className={pequeno} onClick={() => setEditando('novo')}>+ Item</Botao>
+          <Botao edita variante="leve" className={pequeno} onClick={() => setImportando(true)}>Importar</Botao>
+          <Botao edita variante="leve" className={pequeno} onClick={() => setGerenciar(true)}>Almoxarifados</Botao>
         </div>
       </Card>
 
@@ -162,12 +163,12 @@ function Itens() {
                   {i.valor ? <div className="text-sm text-suave">{reais(i.valor)} / {i.unidade} · total <b>{reais(Math.max(0, Number(i.qtd)) * Number(i.valor))}</b></div> : null}
                 </button>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <Botao variante="leve" className="min-h-9 w-9 px-0" aria-label={`Saída de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'saida' })}>−</Botao>
+                  <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Saída de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'saida' })}>−</Botao>
                   <div className="min-w-[3ch] text-center">
                     <div className={`font-titulo text-[22px] font-bold ${lw ? 'text-erro' : ''}`}>{fq(i.qtd)}</div>
                     <div className="-mt-1 text-xs text-suave">{i.unidade}</div>
                   </div>
-                  <Botao variante="leve" className="min-h-9 w-9 px-0" aria-label={`Entrada de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'entrada' })}>+</Botao>
+                  <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Entrada de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'entrada' })}>+</Botao>
                 </div>
               </div>
               {i.minimo != null && (
@@ -254,6 +255,7 @@ function Movimentacoes() {
   const { data: itens = [] } = useItens()
   const { data: festas = [] } = useFestas()
   const desfazer = useDesfazerMovimento()
+  const edita = useEdita()
   if (isLoading) return <Card className="text-suave">Carregando…</Card>
   const nomeItem = (id: string) => itens.find((i) => i.id === id)
   return (
@@ -278,7 +280,7 @@ function Movimentacoes() {
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <span className="text-sm text-suave">{ddmm(m.data)}</span>
-                {m.tipo !== 'transferencia' && (
+                {edita && m.tipo !== 'transferencia' && (
                   <button
                     className="text-lg text-suave"
                     aria-label="Desfazer movimentação"

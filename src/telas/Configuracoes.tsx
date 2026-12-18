@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { numero } from '../lib/campos'
 import { useParametros, useSalvarParametros } from '../lib/config'
 import { Botao, Campo, Card, Titulo } from '../componentes/ui'
+import Usuarios from './Usuarios'
 
 // Valores principais. O editor das listas (categorias, cargos, almoxarifados…) vem num lote próximo.
 export default function Configuracoes() {
@@ -45,6 +46,7 @@ export default function Configuracoes() {
   return (
     <>
       <Titulo>Configurações</Titulo>
+      <Usuarios />
       <form onSubmit={enviar}>
         <Card>
           <div className="mb-2 font-titulo text-[15px] font-bold text-marrom">Finanças</div>
@@ -68,7 +70,7 @@ export default function Configuracoes() {
         </Card>
         <Botao type="submit" disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar'}</Botao>
         {salvar.isSuccess && <span className="ml-3 text-sm text-ok">Salvo</span>}
-        {salvar.isError && <span className="ml-3 text-sm text-erro">Só a Iyá pode alterar.</span>}
+        {salvar.isError && <span className="ml-3 text-sm text-erro">Sem permissão para alterar.</span>}
       </form>
     </>
   )

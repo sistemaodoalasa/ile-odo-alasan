@@ -159,7 +159,7 @@ export const useMovimentar = () =>
       if (x.tipo === 'entrada' && x.lancarGasto && x.valor_unit) {
         ok(
           await supabase.from('lancamentos').insert({
-            tipo: 'saida', origem: 'gasto', categoria: categoriaGasto(x.item.categoria),
+            tipo: 'saida', origem: 'estoque', origem_id: x.item.id, categoria: categoriaGasto(x.item.categoria),
             descricao: `${x.item.nome} (${fq(x.qtd)} ${x.item.unidade})`,
             valor: Math.round(x.valor_unit * x.qtd * 100) / 100, data: x.data,
           }),

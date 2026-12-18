@@ -1,3 +1,4 @@
+import { pode, useEdita } from '../lib/permissoes'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from '../lib/auth'
 import type { Campo } from '../lib/campos'
@@ -26,6 +27,7 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
   const salvarRegistro = useSalvarRegistro()
   const excluirRegistro = useExcluirRegistro()
 
+  const edita = useEdita()
   const [editando, setEditando] = useState(false)
   const [registro, setRegistro] = useState<Registro | 'novo' | null>(null)
 
@@ -60,8 +62,8 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
           {f.cargo && <Pill>{f.cargo}</Pill>}
         </div>
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Botao className="min-h-9 py-1.5 text-sm" onClick={() => setEditando(true)}>Editar ficha</Botao>
-          <Botao variante="leve" className="min-h-9 py-1.5 text-sm" onClick={() => setRegistro('novo')}>+ Registro</Botao>
+          <Botao className="min-h-9 py-1.5 text-sm" onClick={() => setEditando(true)}>{edita ? 'Editar ficha' : 'Ver ficha completa'}</Botao>
+          <Botao edita variante="leve" className="min-h-9 py-1.5 text-sm" onClick={() => setRegistro('novo')}>+ Registro</Botao>
           {f.tel && (
             <a
               className="inline-flex min-h-9 items-center rounded-[10px] bg-[#25d366] px-3 text-sm font-bold text-[#0b2914]"
@@ -109,12 +111,12 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
 
         {obs.length > 0 && (
           <Bloco titulo="Obrigações">
-            <p className="m-0 mb-1.5 text-xs text-suave">Toque numa obrigação para marcar como paga hoje, ou para desmarcar.</p>
+            <p className="m-0 mb-1.5 text-xs text-suave">{edita ? 'Toque numa obrigação para marcar como paga hoje, ou para desmarcar.' : 'Obrigações pagas e a pagar.'}</p>
             <div className="flex flex-wrap gap-1.5">
               {obs.map((o) => (
                 <button
                   key={o.anos}
-                  disabled={alternar.isPending}
+                  disabled={alternar.isPending || !edita}
                   onClick={() => alternar.mutate({ filho_id: f.id, anos: o.anos, paga: !!o.paga })}
                 >
                   <Pill tom={o.paga ? 'ok' : o.atrasada ? 'erro' : undefined}>
@@ -156,8 +158,8 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
         <Card className="text-center text-suave">Nenhum registro. Use + Registro para anotar deká, cargos, bori, ebós…</Card>
       )}
 
-      <HistoricoMensalidades filhoId={f.id} />
-      <ResumoBuzios filhoId={f.id} />
+      {pode(perfil, 'financas') && <HistoricoMensalidades filhoId={f.id} />}
+      {pode(perfil, 'buzios') && <ResumoBuzios filhoId={f.id} />}
 
       {extras.length > 0 && (
         <>

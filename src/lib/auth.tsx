@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCarregando(true)
     supabase
       .from('perfis')
-      .select('id, email, nome, papel, filho_id')
+      .select('id, email, nome, papel, filho_id, permissoes')
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => {

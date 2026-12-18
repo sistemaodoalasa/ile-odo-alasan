@@ -1,3 +1,4 @@
+import { useEdita } from '../lib/permissoes'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -8,8 +9,11 @@ export function Titulo({ children }: { children: ReactNode }) {
   return <h2 className="mt-5 mb-2 font-titulo text-[19px] font-bold leading-tight text-marrom">{children}</h2>
 }
 
-type BotaoProps = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: 'cheio' | 'leve' }
-export function Botao({ variante = 'cheio', className = '', ...p }: BotaoProps) {
+type BotaoProps = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: 'cheio' | 'leve'; edita?: boolean }
+/** edita: o botão some quando o módulo está em "só vê". */
+export function Botao({ variante = 'cheio', className = '', edita, ...p }: BotaoProps) {
+  const podeEditar = useEdita()
+  if (edita && !podeEditar) return null
   const estilo =
     variante === 'cheio'
       ? 'bg-marrom text-[#fff6ef]'

@@ -1,3 +1,5 @@
+import { useAuth } from '../../lib/auth'
+import { pode, useEdita } from '../../lib/permissoes'
 import { useMemo, useState, type ReactNode } from 'react'
 import { confirmar, avisar } from '../../lib/avisos'
 import { mensagemErro, numero, type Campo } from '../../lib/campos'
@@ -30,6 +32,8 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
   const contribuir = useContribuir()
   const excluirPag = useExcluirPagamento()
 
+  const edita = useEdita()
+  const { perfil } = useAuth()
   const [editando, setEditando] = useState(false)
   const [tarefaEd, setTarefaEd] = useState<Tarefa | null>(null)
   const [materialEd, setMaterialEd] = useState<Material | 'novo' | null>(null)
@@ -105,7 +109,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
       <Card>
         <div className="flex items-start justify-between gap-2">
           <Pill>{f.tipo}</Pill>
-          <Botao variante="leve" className={pequeno} onClick={() => setEditando(true)}>Editar</Botao>
+          <Botao variante="leve" className={pequeno} onClick={() => setEditando(true)}>{edita ? 'Editar' : 'Detalhes'}</Botao>
         </div>
         <div className="mt-1.5 font-titulo text-2xl font-bold">{f.nome}</div>
         <div className="text-suave">
@@ -153,6 +157,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                     aria-label={x.t}
                     className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-[var(--br)]"
                     checked={x.ok}
+                    disabled={!edita}
                     onChange={() => atualizarTarefas(f.tarefas.map((y) => (y.id === x.id ? { ...y, ok: !y.ok } : y)), x.ok ? 'Tarefa reaberta' : 'Tarefa concluída')}
                   />
                   <button className="min-w-0 flex-1 text-left" onClick={() => setTarefaEd(x)}>
@@ -166,7 +171,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                 </div>
               )
             })}
-            <form
+            {edita && <form
               className="mt-2 flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault()
@@ -177,7 +182,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
             >
               <input className={campo} placeholder="Nova tarefa" value={novaTarefa} onChange={(e) => setNovaTarefa(e.target.value)} />
               <Botao type="submit" className={pequeno}>+</Botao>
-            </form>
+            </form>}
           </Bloco>
 
           <Bloco titulo="Custos">
@@ -188,10 +193,10 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                   <b>{reais(c.v)}</b>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
-                  <Botao variante={c.pg ? 'cheio' : 'leve'} className={`${pequeno} ${c.pg ? 'bg-ok' : ''}`} disabled={pagarCusto.isPending} onClick={() => pagarCusto.mutate({ festa: f, custo: c })}>
+                  <Botao variante={c.pg ? 'cheio' : 'leve'} className={`${pequeno} ${c.pg ? 'bg-ok' : ''}`} disabled={pagarCusto.isPending || !edita} onClick={() => pagarCusto.mutate({ festa: f, custo: c })}>
                     {c.pg ? '✓ Pago' : 'A pagar'}
                   </Botao>
-                  {!c.pg && (
+                  {edita && !c.pg && (
                     <button
                       className="text-xl text-suave"
                       aria-label={`Remover ${c.d}`}
@@ -203,7 +208,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                 </div>
               </div>
             ))}
-            <form
+            {edita && <form
               className="mt-2 grid grid-cols-[1fr_7rem_auto] gap-2"
               onSubmit={(e) => {
                 e.preventDefault()
@@ -217,7 +222,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
               <input className={campo} placeholder="O que é (ex.: bebidas)" value={custoD} onChange={(e) => setCustoD(e.target.value)} />
               <input className={campo} inputMode="decimal" placeholder="Valor" value={custoV} onChange={(e) => setCustoV(e.target.value)} />
               <Botao type="submit" className={pequeno}>+</Botao>
-            </form>
+            </form>}
             <p className="mb-0 text-xs text-suave">Ao marcar como pago, o custo entra como saída no caixa.</p>
           </Bloco>
         </div>
@@ -234,10 +239,11 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                   </div>
                 </button>
                 <div className="flex shrink-0 gap-1.5">
-                  {m.ok && !m.est && <Botao variante="leve" className={pequeno} onClick={() => receberNoEstoque(m)}>→ Estoque</Botao>}
+                  {m.ok && !m.est && edita && pode(perfil, 'estoque', 'editar') && <Botao variante="leve" className={pequeno} onClick={() => receberNoEstoque(m)}>→ Estoque</Botao>}
                   <Botao
                     variante={m.ok ? 'cheio' : 'leve'}
                     className={`${pequeno} ${m.ok ? 'bg-ok' : ''}`}
+                    disabled={!edita}
                     onClick={() => atualizarMateriais(f.materiais.map((x) => (x.id === m.id ? { ...x, ok: !x.ok } : x)), m.ok ? 'Material marcado como pendente' : 'Material recebido')}
                   >
                     {m.ok ? '✓ Recebido' : 'Falta'}
@@ -246,7 +252,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
               </div>
             ))}
             <div className="mt-2 flex flex-wrap gap-2">
-              <Botao className={pequeno} onClick={() => setMaterialEd('novo')}>+ Material</Botao>
+              <Botao edita className={pequeno} onClick={() => setMaterialEd('novo')}>+ Material</Botao>
               {f.materiais.length > 0 && (
                 <a className={`inline-flex items-center rounded-[10px] bg-[#25d366] font-bold text-[#0b2914] ${pequeno}`} href={`https://wa.me/?text=${encodeURIComponent(textoMateriais)}`} target="_blank" rel="noopener">
                   Pedir no WhatsApp{faltaRec.length ? ` (${faltaRec.length})` : ''}
@@ -271,11 +277,11 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                     <span className="text-suave">{br(l.data)}</span>
                     <span>
                       <b className="text-ok">{reais(l.valor)}</b>{' '}
-                      <button className="text-suave" aria-label="Excluir pagamento" onClick={async () => (await confirmar({ titulo: 'Excluir este pagamento?', botao: 'Excluir', perigo: true })) && excluirPag.mutate(l.id)}>×</button>
+                      {edita && <button className="text-suave" aria-label="Excluir pagamento" onClick={async () => (await confirmar({ titulo: 'Excluir este pagamento?', botao: 'Excluir', perigo: true })) && excluirPag.mutate(l.id)}>×</button>}
                     </span>
                   </div>
                 ))}
-                <form
+                {edita && <form
                   className="mt-1.5 flex gap-2"
                   onSubmit={(e) => {
                     e.preventDefault()
@@ -287,7 +293,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                 >
                   <input className={campo} inputMode="decimal" placeholder="Valor pago agora" value={donoV} onChange={(e) => setDonoV(e.target.value)} />
                   <Botao type="submit" className={`${pequeno} shrink-0`}>+ Pagamento</Botao>
-                </form>
+                </form>}
                 {(() => {
                   const fd = filhos.find((x) => x.id === dono.filho_id)
                   const falta = Number(dono.devido) - pagoPor(dono.filho_id)
@@ -311,13 +317,13 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                   {porFilho.map((c) => {
                     const pago = pagoPor(c.filho_id) >= Number(c.devido)
                     return (
-                      <Botao key={c.filho_id} variante={pago ? 'cheio' : 'leve'} className={`min-h-8 px-2.5 py-1 text-sm ${pago ? 'bg-ok' : ''}`} onClick={() => pagarFilho(c.filho_id, Number(c.devido))}>
+                      <Botao key={c.filho_id} variante={pago ? 'cheio' : 'leve'} className={`min-h-8 px-2.5 py-1 text-sm ${pago ? 'bg-ok' : ''}`} disabled={!edita} onClick={() => pagarFilho(c.filho_id, Number(c.devido))}>
                         {pago ? '✓ ' : ''}{nome(c.filho_id).split(' ')[0]}
                       </Botao>
                     )
                   })}
                 </div>
-                <p className="mb-0 text-xs text-suave">Toque no nome quando o filho pagar. Tocar de novo desfaz.</p>
+                {edita && <p className="mb-0 text-xs text-suave">Toque no nome quando o filho pagar. Tocar de novo desfaz.</p>}
                 <a className={`mt-2 inline-flex items-center rounded-[10px] bg-[#25d366] font-bold text-[#0b2914] ${pequeno}`} href={`https://wa.me/?text=${encodeURIComponent(lembrete)}`} target="_blank" rel="noopener">
                   Lembrar contribuição no WhatsApp
                 </a>
@@ -332,11 +338,11 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
                 <span>{l.descricao.replace(/^Contribuição de /, '').replace(` — ${f.nome}`, '')}</span>
                 <span>
                   <b className="text-ok">{reais(l.valor)}</b>{' '}
-                  <button className="text-suave" aria-label="Excluir" onClick={async () => (await confirmar({ titulo: 'Excluir esta contribuição?', botao: 'Excluir', perigo: true })) && excluirPag.mutate(l.id)}>×</button>
+                  {edita && <button className="text-suave" aria-label="Excluir" onClick={async () => (await confirmar({ titulo: 'Excluir esta contribuição?', botao: 'Excluir', perigo: true })) && excluirPag.mutate(l.id)}>×</button>}
                 </span>
               </div>
             ))}
-            <form
+            {edita && <form
               className="mt-1.5 grid grid-cols-[1fr_7rem_auto] gap-2"
               onSubmit={(e) => {
                 e.preventDefault()
@@ -350,7 +356,7 @@ export default function FichaFesta({ id, onVoltar }: { id: string; onVoltar: () 
               <input className={campo} placeholder="Quem contribuiu" value={outraQ} onChange={(e) => setOutraQ(e.target.value)} />
               <input className={campo} inputMode="decimal" placeholder="Valor" value={outraV} onChange={(e) => setOutraV(e.target.value)} />
               <Botao type="submit" className={pequeno}>+</Botao>
-            </form>
+            </form>}
             <p className="mb-0 text-xs text-suave">Todas as contribuições entram no caixa da casa.</p>
           </Bloco>
         </div>

@@ -67,8 +67,8 @@ export default function Jogos() {
         </div>
         {aReceber > 0 && <div className="mt-1 text-sm text-suave">A receber: <b className="text-erro">{reais(aReceber)}</b></div>}
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Botao onClick={() => setForm('agora')}>+ Ficha de jogo agora</Botao>
-          <Botao variante="leve" onClick={() => setForm('marcar')}>Marcar para depois</Botao>
+          <Botao edita onClick={() => setForm('agora')}>+ Ficha de jogo agora</Botao>
+          <Botao edita variante="leve" onClick={() => setForm('marcar')}>Marcar para depois</Botao>
         </div>
       </Card>
 

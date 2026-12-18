@@ -17,4 +17,5 @@ export type Perfil = {
   nome: string | null
   papel: Papel
   filho_id: string | null
+  permissoes: import('./permissoes').Permissoes
 }

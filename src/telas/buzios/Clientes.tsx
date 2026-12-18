@@ -36,8 +36,8 @@ export default function Clientes({ abrir }: { abrir?: string }) {
       <div className="mt-2 flex items-center justify-between gap-2">
         <Titulo>Clientes <span className="text-suave">({clientes.length})</span></Titulo>
         <div className="flex gap-2">
-          <Botao variante="leve" onClick={() => setImportando(true)}>Importar</Botao>
-          <Botao onClick={() => setNovo(true)}>+ Cliente</Botao>
+          <Botao edita variante="leve" onClick={() => setImportando(true)}>Importar</Botao>
+          <Botao edita onClick={() => setNovo(true)}>+ Cliente</Botao>
         </div>
       </div>
       <input
@@ -117,8 +117,8 @@ export function FichaCliente({ id, onVoltar }: { id: string; onVoltar: () => voi
         <div className="mt-1.5 text-sm text-suave">{cs.length} {cs.length === 1 ? 'consulta' : 'consultas'} · {reais(pago)} pagos</div>
         {c.nasc && <div className="mt-2"><Somatoria nasc={c.nasc} /></div>}
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <Botao className="min-h-9 py-1.5 text-sm" onClick={() => setNovoJogo(true)}>+ Jogo</Botao>
-          <Botao variante="leve" className="min-h-9 py-1.5 text-sm" onClick={() => setEditando(true)}>Editar</Botao>
+          <Botao edita className="min-h-9 py-1.5 text-sm" onClick={() => setNovoJogo(true)}>+ Jogo</Botao>
+          <Botao variante="leve" className="min-h-9 py-1.5 text-sm" onClick={() => setEditando(true)}>Ver cadastro</Botao>
           {c.tel && (
             <a className="inline-flex min-h-9 items-center rounded-[10px] bg-[#25d366] px-3 text-sm font-bold text-[#0b2914]" href={linkWhats(c.tel, `Axé, ${c.nome.split(' ')[0]}!`)} target="_blank" rel="noopener">
               WhatsApp

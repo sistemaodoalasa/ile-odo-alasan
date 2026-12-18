@@ -2,7 +2,7 @@ import BotaoTema from './BotaoTema'
 import { ABAS, ICONES, IconeConfig, type Aba } from './NavInferior'
 
 /** Menu lateral, só no computador (telas largas). */
-export default function NavLateral({ aba, onTroca, ehIya, onSair }: { aba: Aba; onTroca: (a: Aba) => void; ehIya: boolean; onSair: () => void }) {
+export default function NavLateral({ aba, onTroca, ehIya, onSair, abas = ABAS }: { aba: Aba; onTroca: (a: Aba) => void; ehIya: boolean; onSair: () => void; abas?: typeof ABAS }) {
   const item = (ativa: boolean) =>
     `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] ${ativa ? 'bg-white/10 font-extrabold text-white shadow-[inset_3px_0_0_var(--pe)]' : 'font-semibold text-[#e7b79c] hover:bg-white/5'}`
 
@@ -16,7 +16,7 @@ export default function NavLateral({ aba, onTroca, ehIya, onSair }: { aba: Aba; 
         </div>
       </div>
       <nav className="flex flex-col gap-1">
-        {ABAS.map((a) => (
+        {abas.map((a) => (
           <button key={a.id} onClick={() => onTroca(a.id)} aria-current={aba === a.id ? 'page' : undefined} className={item(aba === a.id)}>
             <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               {ICONES[a.id]}
