@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useFilhos } from '../../lib/filhos'
 import { pessoaDoJogo, useClientes, useExcluirJogo, type Jogo } from '../../lib/buzios'
-import { Grade } from '../../componentes/ui'
-import CartaoJogo from './CartaoJogo'
+import { Tabela } from '../../componentes/ui'
+import CartaoJogo, { COLS_JOGO, COLS_JOGO_SEM_NOME } from './CartaoJogo'
 import FichaJogo from './FichaJogo'
 import FormJogo from './FormJogo'
 
@@ -16,7 +16,11 @@ export default function ListaJogos({ jogos, mostrarNome = true }: { jogos: Jogo[
 
   return (
     <>
-      <Grade>
+      {jogos.length > 0 && (
+      <Tabela
+        cols={mostrarNome ? COLS_JOGO : COLS_JOGO_SEM_NOME}
+        cab={mostrarNome ? ['Data', 'Pessoa', 'O que o jogo disse', 'Valor', 'Situação', ''] : ['Data', 'O que o jogo disse', 'Valor', 'Situação', '']}
+      >
       {jogos.map((j) => {
         const p = pessoaDoJogo(j, clientes, filhos)
         return (
@@ -32,7 +36,8 @@ export default function ListaJogos({ jogos, mostrarNome = true }: { jogos: Jogo[
           />
         )
       })}
-      </Grade>
+      </Tabela>
+      )}
 
       {editando && (
         <FormJogo

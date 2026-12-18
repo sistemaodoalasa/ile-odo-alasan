@@ -179,12 +179,12 @@ function Itens() {
                   )}
                 </div>
                 <div className="flex shrink-0 items-center justify-end gap-1.5">
-                  <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Saída de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'saida' })}>−</Botao>
+                  <Botao edita variante="leve" className="min-h-8 w-8 px-0 py-0 text-base rounded-lg" aria-label={`Saída de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'saida' })}>−</Botao>
                   <div className="min-w-[3ch] text-center">
-                    <div className={`font-titulo text-[22px] font-bold ${lw ? 'text-erro' : ''}`}>{fq(i.qtd)}</div>
-                    <div className="-mt-1 text-xs text-suave">{i.unidade}</div>
+                    <div className={`font-titulo text-lg leading-tight font-bold ${lw ? 'text-erro' : ''}`}>{fq(i.qtd)}</div>
+                    <div className="text-[11px] leading-none text-suave">{i.unidade}</div>
                   </div>
-                  <Botao edita variante="leve" className="min-h-9 w-9 px-0" aria-label={`Entrada de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'entrada' })}>+</Botao>
+                  <Botao edita variante="leve" className="min-h-8 w-8 px-0 py-0 text-base rounded-lg" aria-label={`Entrada de ${i.nome}`} onClick={() => setMov({ item: i, tipo: 'entrada' })}>+</Botao>
                 </div>
               </Linha>
             )

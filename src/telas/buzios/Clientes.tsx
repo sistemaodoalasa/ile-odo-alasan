@@ -7,10 +7,12 @@ import {
 } from '../../lib/buzios'
 import Formulario from '../../componentes/Formulario'
 import Importador from '../../componentes/Importador'
-import { Botao, Card, Grade, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Pill, Titulo, Linha, Tabela } from '../../componentes/ui'
 import FormJogo from './FormJogo'
 import ListaJogos from './ListaJogos'
 import { Somatoria } from './FichaJogo'
+
+const COLS_CLI = 'lg:grid-cols-[minmax(0,2fr)_9rem_minmax(0,1fr)_6rem_7rem]'
 
 export default function Clientes({ abrir }: { abrir?: string }) {
   const { data: clientes = [], isLoading } = useClientes()
@@ -51,23 +53,26 @@ export default function Clientes({ abrir }: { abrir?: string }) {
       {!isLoading && !lista.length && (
         <Card className="py-6 text-center text-suave">{clientes.length ? 'Ninguém encontrado.' : 'Os clientes aparecem aqui quando você marca o primeiro jogo.'}</Card>
       )}
-      <Grade>
+      {lista.length > 0 && (
+      <Tabela cols={COLS_CLI} cab={['Nome', 'WhatsApp', 'Orixá', 'Jogos', 'Último jogo']}>
       {lista.map((c) => {
         const cs = jogos.filter((j) => j.cliente_id === c.id)
         const ult = cs.map((j) => j.data ?? '').sort().pop()
         return (
-          <button key={c.id} className="block w-full text-left" onClick={() => setAberto(c.id)}>
-            <Card>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold">{c.nome}</span>
-                <Pill>{cs.length} {cs.length === 1 ? 'jogo' : 'jogos'}</Pill>
-              </div>
-              <div className="text-sm text-suave">{[c.tel, c.orixa, ult && `último: ${br(ult)}`].filter(Boolean).join(' · ')}</div>
-            </Card>
-          </button>
+          <Linha key={c.id} cols={COLS_CLI} onClick={() => setAberto(c.id)}>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold">{c.nome}</div>
+              <div className="text-sm text-suave lg:hidden">{[c.tel, c.orixa, ult && `último: ${br(ult)}`].filter(Boolean).join(' · ')}</div>
+            </div>
+            <div className="hidden text-sm lg:block">{c.tel || <span className="text-suave">—</span>}</div>
+            <div className="hidden text-sm lg:block">{c.orixa || <span className="text-suave">—</span>}</div>
+            <div className="shrink-0"><Pill>{cs.length} {cs.length === 1 ? 'jogo' : 'jogos'}</Pill></div>
+            <div className="hidden text-sm lg:block">{ult ? br(ult) : <span className="text-suave">—</span>}</div>
+          </Linha>
         )
       })}
-      </Grade>
+      </Tabela>
+      )}
 
       {novo && (
         <Formulario titulo="Novo cliente" campos={campos} onSalvar={(v) => salvar.mutateAsync({ dados: clienteParaBanco(v, filhos) })} onFechar={() => setNovo(false)} />

@@ -18,13 +18,27 @@ export function Botao({ variante = 'cheio', className = '', edita, ...p }: Botao
     variante === 'cheio'
       ? 'bg-marrom text-[#fff6ef]'
       : 'border border-borda bg-transparent text-marrom font-semibold'
+  // Tamanho padrão só entra quando o className não define o seu (evita conflito de classes).
+  const tem = (prefixo: string) => className.split(/\s+/).some((c) => c.startsWith(prefixo))
+  const tamanho = [
+    !tem('min-h-') && 'min-h-11',
+    !tem('px-') && 'px-4',
+    !tem('py-') && 'py-2.5',
+    !tem('text-[') && !/(^|\s)text-(xs|sm|base|lg)(\s|$)/.test(className) && 'text-[15px]',
+    !tem('rounded') && 'rounded-[10px]',
+  ].filter(Boolean).join(' ')
   return (
     <button
       {...p}
-      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[15px] font-bold disabled:opacity-50 ${estilo} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 font-bold disabled:opacity-50 ${tamanho} ${estilo} ${className}`}
     />
   )
 }
+
+/** Botões e links pequenos, para dentro das linhas das tabelas. */
+export const MINI = 'min-h-7 px-2.5 py-1 text-[13px] rounded-lg'
+export const WHATS_MINI = 'inline-flex min-h-7 items-center rounded-lg bg-[#25d366] px-2.5 py-1 text-[13px] font-bold text-[#0b2914]'
+export const LINK_MINI = 'inline-flex min-h-7 items-center rounded-lg border border-borda px-2.5 py-1 text-[13px] font-semibold text-marrom'
 
 export function Campo({ rotulo, ...p }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string }) {
   return (
@@ -68,7 +82,7 @@ export function Tabela({ cab, cols, children }: { cab: ReactNode[]; cols: string
 }
 
 export function Linha({ cols, children, className = '', onClick }: { cols: string; children: ReactNode; className?: string; onClick?: () => void }) {
-  const cls = `flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda px-3.5 py-2.5 text-left last:border-0 lg:grid lg:gap-y-0 ${cols} ${className}`
+  const cls = `flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-borda px-3.5 py-2 text-left last:border-0 lg:grid lg:gap-y-0 ${cols} ${className}`
   return onClick ? (
     <button type="button" onClick={onClick} className={`${cls} hover:bg-borda/40`}>{children}</button>
   ) : (

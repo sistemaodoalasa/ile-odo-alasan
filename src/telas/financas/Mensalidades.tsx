@@ -9,9 +9,9 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Linha, Pill, Tabela, Titulo } from '../../componentes/ui'
+import { Botao, Card, LINK_MINI, Linha, MINI, Pill, Tabela, Titulo, WHATS_MINI } from '../../componentes/ui'
 
-const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
+const pequeno = MINI
 const COLS_MENS = 'lg:grid-cols-[minmax(0,2fr)_8rem_minmax(0,1.5fr)_minmax(0,2.2fr)]'
 
 export default function Mensalidades({ mes }: { mes: string }) {
@@ -109,7 +109,7 @@ export default function Mensalidades({ mes }: { mes: string }) {
                   <Botao edita className={pequeno} onClick={() => setAcao({ tipo: 'pagar', filho: f })}>Pagar</Botao>
                   <Botao edita variante="leve" className={pequeno} onClick={() => setAcao({ tipo: 'nao', filho: f })}>Não devido</Botao>
                   {f.tel && (
-                    <a className={`inline-flex items-center rounded-[10px] bg-[#25d366] font-bold text-[#0b2914] ${pequeno}`} href={linkWhats(f.tel, textoCobranca(f.nome, mes, minimo))} target="_blank" rel="noopener">
+                    <a className={WHATS_MINI} href={linkWhats(f.tel, textoCobranca(f.nome, mes, minimo))} target="_blank" rel="noopener">
                       Cobrar
                     </a>
                   )}
@@ -117,7 +117,7 @@ export default function Mensalidades({ mes }: { mes: string }) {
               )}
               {m?.situacao === 'pago' && f.tel && (
                 <a
-                  className={`inline-flex items-center rounded-[10px] border border-borda font-semibold text-marrom ${pequeno}`}
+                  className={LINK_MINI}
                   href={linkWhats(f.tel, textoRecibo(p, f.nome, `mensalidade de ${nomeMes(mes)}`, Number(m.valor), m.data ?? hoje(), m.id))}
                   target="_blank"
                   rel="noopener"

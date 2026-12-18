@@ -8,7 +8,7 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Pill, Titulo, Linha, Tabela } from '../../componentes/ui'
+import { Botao, Card, Pill, Titulo, Linha, MINI, Tabela } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
 const COLS_CONTA = 'lg:grid-cols-[minmax(0,2.4fr)_5rem_8rem_7rem_minmax(0,1.6fr)]'
@@ -86,11 +86,11 @@ export default function ContasFixas({ mes }: { mes: string }) {
             </div>
             <div className="basis-full lg:basis-auto lg:text-right">
               {l ? (
-                <Botao edita variante="leve" className={pequeno} onClick={async () => (await confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.descricao}, ${nomeMes(mes)}.`, botao: 'Desfazer', perigo: true })) && desfazer.mutate({ conta_id: c.id, mes })}>
+                <Botao edita variante="leve" className={MINI} onClick={async () => (await confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.descricao}, ${nomeMes(mes)}.`, botao: 'Desfazer', perigo: true })) && desfazer.mutate({ conta_id: c.id, mes })}>
                   Desfazer
                 </Botao>
               ) : (
-                <Botao edita className={pequeno} onClick={() => setPagando(c)}>Marcar como paga</Botao>
+                <Botao edita className={MINI} onClick={() => setPagando(c)}>Marcar como paga</Botao>
               )}
             </div>
           </Linha>
