@@ -1,0 +1,45 @@
+name: Backup semanal
+
+on:
+  schedule:
+    - cron: '0 6 * * 0' # domingo, 03:00 em Brasília
+  workflow_dispatch: # permite rodar na mão pela aba Actions
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Gerar dump criptografado
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          ARQ="backup-$(date -u +%Y-%m-%d).sql.gz.age"
+          # pg_dump 17 também copia bancos em versões anteriores do Postgres.
+          docker run --rm postgres:17 pg_dump "$DB_URL" \
+              --no-owner --no-privileges --schema=public --schema=auth \
+            | gzip -9 | age -r "$AGE_RECIPIENT" > "$ARQ"
+          test -s "$ARQ"
+          ls -lh "$ARQ"
+          echo "ARQ=$ARQ" >> "$GITHUB_ENV"
+
+      - name: Enviar para o repositório de backups
+        env:
+          TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          REPO: ${{ vars.BACKUP_REPO }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" backups
+          ANO=$(date -u +%Y)
+          mkdir -p "backups/$ANO"
+          mv "$ARQ" "backups/$ANO/"
+          cd backups
+          git config user.name "backup-bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Backup $(date -u +%Y-%m-%d)"
+          git push

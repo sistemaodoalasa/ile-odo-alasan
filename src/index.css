@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Tokens da casa, tirados do protótipo. light-dark() troca sozinho no tema escuro. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fcebdf, #1a110d);
+  --card: light-dark(#fffaf6, #271a14);
+  --ink: light-dark(#3a160f, #f7e2d3);
+  --mut: light-dark(#87594a, #c8a493);
+  --br: light-dark(#6b2318, #e9a07a);
+  --ac: light-dark(#b5603a, #e9a07a);
+  --bd: light-dark(#efcdb8, #4a3025);
+  --ok: light-dark(#2f7a45, #73c48a);
+  --bad: light-dark(#b3262d, #f0776f);
+  --pe: #f9cbb0;
+  --nav: #4b170f;
+}
+
+@theme inline {
+  --color-fundo: var(--bg);
+  --color-cartao: var(--card);
+  --color-tinta: var(--ink);
+  --color-suave: var(--mut);
+  --color-marrom: var(--br);
+  --color-cobre: var(--ac);
+  --color-borda: var(--bd);
+  --color-ok: var(--ok);
+  --color-erro: var(--bad);
+  --color-pessego: var(--pe);
+  --color-nav: var(--nav);
+  --font-titulo: "Josefin Sans", system-ui, sans-serif;
+  --font-corpo: Nunito, system-ui, sans-serif;
+}
+
+html {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--font-corpo);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}

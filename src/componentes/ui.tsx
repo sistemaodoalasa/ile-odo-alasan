@@ -1,0 +1,39 @@
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`my-2 rounded-[14px] border border-borda bg-cartao/90 px-3.5 py-3 ${className}`}>{children}</div>
+}
+
+export function Titulo({ children }: { children: ReactNode }) {
+  return <h2 className="mt-5 mb-2 font-titulo text-[19px] font-bold leading-tight text-marrom">{children}</h2>
+}
+
+type BotaoProps = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: 'cheio' | 'leve' }
+export function Botao({ variante = 'cheio', className = '', ...p }: BotaoProps) {
+  const estilo =
+    variante === 'cheio'
+      ? 'bg-marrom text-[#fff6ef]'
+      : 'border border-borda bg-transparent text-marrom font-semibold'
+  return (
+    <button
+      {...p}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[15px] font-bold disabled:opacity-50 ${estilo} ${className}`}
+    />
+  )
+}
+
+export function Campo({ rotulo, ...p }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string }) {
+  return (
+    <label className="block text-sm text-suave">
+      {rotulo}
+      <input
+        {...p}
+        className="mt-1 mb-2 block w-full rounded-[10px] border border-borda bg-fundo px-3 py-2.5 text-base text-tinta"
+      />
+    </label>
+  )
+}
+
+export function Aviso({ children }: { children: ReactNode }) {
+  return <div className="my-2 rounded-[14px] bg-marrom px-3.5 py-3 text-[#fff3ea]">{children}</div>
+}
