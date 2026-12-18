@@ -2,16 +2,17 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useAuth } from './lib/auth'
 import Cabecalho from './componentes/Cabecalho'
 import NavInferior, { ABAS, type Aba } from './componentes/NavInferior'
+import NavLateral from './componentes/NavLateral'
 import { Botao, Card } from './componentes/ui'
 import Login from './telas/Login'
 import Inicio from './telas/Inicio'
-import EmBreve from './telas/EmBreve'
 import Configuracoes from './telas/Configuracoes'
 import Filhos from './telas/Filhos'
 import Financas from './telas/financas/Financas'
 import Agenda from './telas/Agenda'
-
-const FASE: Partial<Record<Aba, number>> = { filhos: 1, agenda: 1, financas: 1, buzios: 2, estoque: 2, festas: 3 }
+import Buzios from './telas/buzios/Buzios'
+import Festas from './telas/festas/Festas'
+import Estoque from './telas/estoque/Estoque'
 
 function abaInicial(): Aba {
   const h = location.hash.slice(1)
@@ -22,13 +23,7 @@ export default function App() {
   const { sessao, perfil, carregando, sair } = useAuth()
   const [aba, setAba] = useState<Aba>(abaInicial)
 
-  // Depois que o login pelo link termina, volta a marcar a aba no endereço.
   useEffect(() => {
-    if (sessao && /access_token/.test(location.hash)) history.replaceState(null, '', '#' + aba)
-  }, [sessao, aba])
-
-  useEffect(() => {
-    // Não apagar o retorno do link de login (#access_token=…); o Supabase lê e limpa sozinho.
     if (/access_token|error_description/.test(location.hash)) return
     history.replaceState(null, '', '#' + aba)
     scrollTo(0, 0)
@@ -45,7 +40,7 @@ export default function App() {
       </Centro>
     )
 
-  // Membro (filho) vê só o mural, que chega na fase 3.
+  // Membro (filho) vê só o mural, que chega em breve.
   if (perfil.papel === 'membro')
     return (
       <Centro>
@@ -55,18 +50,20 @@ export default function App() {
     )
 
   const ehIya = perfil.papel === 'iya'
-  const label = ABAS.find((a) => a.id === aba)?.rotulo ?? ''
 
   return (
-    <div className="pb-[calc(78px+env(safe-area-inset-bottom))]">
-      <Cabecalho onConfig={ehIya ? () => setAba('config') : undefined} />
-      <main className="mx-auto max-w-[640px] px-3">
+    <div className="pb-[calc(78px+env(safe-area-inset-bottom))] lg:pb-10 lg:pl-60">
+      <NavLateral aba={aba} onTroca={setAba} ehIya={ehIya} onSair={sair} />
+      <Cabecalho escondeNoPc onConfig={ehIya ? () => setAba('config') : undefined} />
+      <main className="mx-auto max-w-[640px] px-3 lg:max-w-[1120px] lg:px-8 lg:pt-4">
         {aba === 'inicio' && <Inicio irPara={setAba} />}
         {aba === 'config' && ehIya && <Configuracoes />}
         {aba === 'filhos' && <Filhos />}
         {aba === 'financas' && <Financas />}
         {aba === 'agenda' && <Agenda />}
-        {!['inicio', 'config', 'filhos', 'financas', 'agenda'].includes(aba) && <EmBreve titulo={label} fase={FASE[aba] ?? 1} />}
+        {aba === 'buzios' && <Buzios />}
+        {aba === 'festas' && <Festas />}
+        {aba === 'estoque' && <Estoque />}
       </main>
       <NavInferior aba={aba} onTroca={setAba} />
     </div>

@@ -16,6 +16,14 @@
   --nav: #4b170f;
 }
 
+/* Tema escolhido no botão de lua/sol. Sem data-tema, segue o aparelho. */
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-fundo: var(--bg);
   --color-cartao: var(--card);

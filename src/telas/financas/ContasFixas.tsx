@@ -8,7 +8,7 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Grade, Pill, Titulo } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
 
@@ -60,6 +60,7 @@ export default function ContasFixas({ mes }: { mes: string }) {
       </Card>
 
       {!doMes.length && <Card className="text-center text-suave">Nenhuma conta fixa em {nomeMes(mes)}.</Card>}
+      <Grade>
       {doMes.map((c) => {
         const l = contaPaga(ls, c.id, mes)
         const atrasada = !l && `${mes}-${String(c.dia).padStart(2, '0')}` < hoje()
@@ -85,6 +86,7 @@ export default function ContasFixas({ mes }: { mes: string }) {
           </Card>
         )
       })}
+      </Grade>
 
       {contas.length > doMes.length && (
         <>

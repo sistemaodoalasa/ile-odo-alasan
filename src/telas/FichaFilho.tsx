@@ -4,6 +4,7 @@ import type { Campo } from '../lib/campos'
 import { useParametros } from '../lib/config'
 import { addMes, anosDesde, br, hoje, mesAtual, mesCurto, mesesEntre } from '../lib/datas'
 import { ativoNoMes, indexarMensalidades, reais, useMensalidades } from '../lib/financas'
+import { useClientes, useJogos } from '../lib/buzios'
 import {
   camposFilho, linkWhats, obrigacoesDe, paraBanco, paraFormulario,
   useAlternarObrigacao, useEwos, useExcluirFilho, useExcluirRegistro, useFilhos,
@@ -156,6 +157,7 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
       )}
 
       <HistoricoMensalidades filhoId={f.id} />
+      <ResumoBuzios filhoId={f.id} />
 
       {extras.length > 0 && (
         <>
@@ -199,6 +201,35 @@ export default function FichaFilho({ id, onVoltar }: { id: string; onVoltar: () 
           onFechar={() => setRegistro(null)}
         />
       )}
+    </>
+  )
+}
+
+/** Jogos de búzios do filho e clientes que ele indicou. */
+function ResumoBuzios({ filhoId }: { filhoId: string }) {
+  const { data: jogos = [] } = useJogos()
+  const { data: clientes = [] } = useClientes()
+  const meus = jogos.filter((j) => j.filho_id === filhoId && j.data).sort((a, b) => (b.data ?? '').localeCompare(a.data ?? ''))
+  const indicados = clientes.filter((c) => c.indicado_por === filhoId)
+  const jogosIndicados = jogos.filter((j) => indicados.some((c) => c.id === j.cliente_id) && j.situacao === 'Realizado')
+  if (!meus.length && !indicados.length) return null
+  return (
+    <>
+      <Titulo>Búzios</Titulo>
+      <Card>
+        {meus.length > 0 && (
+          <div>
+            {meus.length} {meus.length === 1 ? 'jogo' : 'jogos'} · último em {br(meus[0].data)}
+            {meus[0].disse && <div className="mt-1 line-clamp-3 whitespace-pre-wrap text-sm text-suave">{meus[0].disse}</div>}
+          </div>
+        )}
+        {indicados.length > 0 && (
+          <div className={meus.length ? 'mt-2 border-t border-borda pt-2' : ''}>
+            Indicou <b>{indicados.length}</b> {indicados.length === 1 ? 'cliente' : 'clientes'} ({jogosIndicados.length} {jogosIndicados.length === 1 ? 'jogo realizado' : 'jogos realizados'}):
+            <div className="text-sm text-suave">{indicados.map((c) => c.nome).join(', ')}</div>
+          </div>
+        )}
+      </Card>
     </>
   )
 }

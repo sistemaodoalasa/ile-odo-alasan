@@ -34,6 +34,11 @@ export function Campo({ rotulo, ...p }: InputHTMLAttributes<HTMLInputElement> & 
   )
 }
 
+/** No computador, põe os cartões em duas colunas. No celular, uma. */
+export function Grade({ children, colunas = 2 }: { children: ReactNode; colunas?: 2 | 3 }) {
+  return <div className={`lg:grid lg:gap-x-3 ${colunas === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>{children}</div>
+}
+
 export function Pill({ children, tom }: { children: ReactNode; tom?: 'ok' | 'erro' }) {
   const cor = tom === 'ok' ? 'bg-ok/20 text-ok' : tom === 'erro' ? 'bg-erro/20 text-erro' : 'bg-borda text-tinta'
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-[13px] font-bold ${cor}`}>{children}</span>

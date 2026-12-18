@@ -29,7 +29,7 @@ export default function Avisos() {
     <>
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-2 px-3"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 lg:bottom-6 lg:pl-60 flex flex-col items-center gap-2 px-3"
       >
         {toasts.map((t) => (
           <div

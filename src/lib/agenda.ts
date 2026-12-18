@@ -18,14 +18,18 @@ export const CORES: Record<string, string> = {
   aniversario: '#8e44ad',
   santo: '#d4a017',
   conta: '#b5603a',
+  buzios: '#13867f',
+  festa: '#d6457a',
 }
 
 export const LEGENDA: [string, string][] = [
+  ['festa', 'festa'],
   ['Xirê / Festa', 'xirê'],
   ['Função / Obrigação', 'função'],
   ['Reunião', 'reunião'],
   ['aniversario', 'aniversário'],
   ['santo', 'anos de santo'],
+  ['buzios', 'búzios'],
   ['conta', 'conta a pagar'],
 ]
 
@@ -34,12 +38,16 @@ export type Item = { cor: string; texto: string; evento?: Evento }
 const OBR = [1, 3, 7, 14, 21]
 
 /** Tudo o que acontece num dia: compromissos, aniversários, anos de santo e contas que vencem. */
-export function itensDoDia(d: string, p: { eventos: Evento[]; filhos: Filho[]; contas?: ContaFixa[]; lancamentos?: Lancamento[] }): Item[] {
+export function itensDoDia(
+  d: string,
+  p: { eventos: Evento[]; filhos: Filho[]; contas?: ContaFixa[]; lancamentos?: Lancamento[]; buzios?: { data: string; texto: string }[]; festas?: { data: string; hora: string | null; nome: string }[] },
+): Item[] {
   const out: Item[] = []
   const md = d.slice(5, 10)
   for (const e of p.eventos.filter((e) => e.data === d).sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''))) {
     out.push({ cor: CORES[e.tipo] ?? CORES.Outro, texto: e.titulo + (e.hora ? ` · ${e.hora.slice(0, 5)}` : ''), evento: e })
   }
+  for (const f of p.festas ?? []) if (f.data === d) out.push({ cor: CORES.festa, texto: `🎉 ${f.nome}${f.hora ? ` · ${f.hora.slice(0, 5)}` : ''}` })
   for (const f of p.filhos.filter((f) => ativo(f, d))) {
     if (f.nasc?.slice(5, 10) === md) out.push({ cor: CORES.aniversario, texto: `Aniversário de ${f.nome} (${+d.slice(0, 4) - +f.nasc.slice(0, 4)} anos)` })
     if (f.feitura?.slice(5, 10) === md && d > f.feitura) {
@@ -47,6 +55,7 @@ export function itensDoDia(d: string, p: { eventos: Evento[]; filhos: Filho[]; c
       out.push({ cor: CORES.santo, texto: `${n} ${n === 1 ? 'ano' : 'anos'} de santo de ${f.nome}${OBR.includes(n) ? ` — obrigação de ${n} ${n === 1 ? 'ano' : 'anos'}` : ''}` })
     }
   }
+  for (const b of p.buzios ?? []) if (b.data === d) out.push({ cor: CORES.buzios, texto: b.texto })
   const mes = d.slice(0, 7)
   const ultimo = +fimDoMes(mes).slice(8, 10)
   for (const c of p.contas ?? []) {
@@ -58,7 +67,7 @@ export function itensDoDia(d: string, p: { eventos: Evento[]; filhos: Filho[]; c
 }
 
 /** Texto da agenda do mês para o WhatsApp (sem contas a pagar). */
-export function textoAgendaMes(mes: string, p: { eventos: Evento[]; filhos: Filho[] }) {
+export function textoAgendaMes(mes: string, p: { eventos: Evento[]; filhos: Filho[]; festas?: { data: string; hora: string | null; nome: string }[] }) {
   const linhas: string[] = []
   const ultimo = +fimDoMes(mes).slice(8, 10)
   for (let dia = 1; dia <= ultimo; dia++) {

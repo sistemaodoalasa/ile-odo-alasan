@@ -14,14 +14,14 @@ export default function Folha({ titulo, onFechar, children }: { titulo: string; 
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-end justify-center bg-[rgb(30_10_6/0.6)]"
+      className="fixed inset-0 z-20 flex items-end justify-center bg-[rgb(30_10_6/0.6)] lg:items-center lg:p-6"
       onClick={(e) => e.target === e.currentTarget && onFechar()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="max-h-[92vh] w-full max-w-[560px] overflow-auto rounded-t-[18px] border-t-4 border-marrom bg-cartao px-4 pt-4 pb-[calc(18px+env(safe-area-inset-bottom))]"
+        className="max-h-[92vh] w-full max-w-[560px] overflow-auto rounded-t-[18px] lg:max-w-[640px] lg:rounded-[18px] lg:shadow-2xl border-t-4 border-marrom bg-cartao px-4 pt-4 pb-[calc(18px+env(safe-area-inset-bottom))]"
       >
         <div className="mb-2.5 flex items-start justify-between gap-2">
           <h3 className="m-0 font-titulo text-[19px] font-bold text-marrom">{titulo}</h3>

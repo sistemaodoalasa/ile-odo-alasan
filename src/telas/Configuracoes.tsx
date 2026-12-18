@@ -7,7 +7,7 @@ import { Botao, Campo, Card, Titulo } from '../componentes/ui'
 export default function Configuracoes() {
   const { data: p } = useParametros()
   const salvar = useSalvarParametros()
-  const [v, setV] = useState({ mensal: '', consulta: '', saldo: '', inicio: '', projecao: '', excedente: true })
+  const [v, setV] = useState({ mensal: '', consulta: '', saldo: '', inicio: '', projecao: '', excedente: true, buzCaixa: true })
 
   useEffect(() => {
     if (!p) return
@@ -19,6 +19,7 @@ export default function Configuracoes() {
       inicio: p.financas.inicio_mensalidades ?? '',
       projecao: String(p.financas.meses_projecao ?? 12),
       excedente: p.financas.excedente_vira_doacao !== false,
+      buzCaixa: p.buzios.entra_no_caixa !== false,
     })
   }, [p])
 
@@ -37,7 +38,7 @@ export default function Configuracoes() {
         meses_projecao: Math.max(1, Math.round(numero(v.projecao) ?? 12)),
         excedente_vira_doacao: v.excedente,
       },
-      buzios: { ...p.buzios, valor_consulta: numero(v.consulta) ?? 0 },
+      buzios: { ...p.buzios, valor_consulta: numero(v.consulta) ?? 0, entra_no_caixa: v.buzCaixa },
     })
   }
 
@@ -60,6 +61,10 @@ export default function Configuracoes() {
         <Card>
           <div className="mb-2 font-titulo text-[15px] font-bold text-marrom">Búzios</div>
           <Campo rotulo="Valor da consulta (R$)" inputMode="decimal" value={v.consulta} onChange={muda('consulta')} />
+          <label className="my-2 flex items-center gap-2.5 text-base">
+            <input type="checkbox" className="h-[22px] w-[22px] accent-[var(--br)]" checked={v.buzCaixa} onChange={(e) => setV({ ...v, buzCaixa: e.target.checked })} />
+            Jogos pagos entram no caixa da casa
+          </label>
         </Card>
         <Botao type="submit" disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar'}</Botao>
         {salvar.isSuccess && <span className="ml-3 text-sm text-ok">Salvo</span>}

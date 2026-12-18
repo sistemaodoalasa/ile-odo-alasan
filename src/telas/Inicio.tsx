@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { itensDoDia, useEventos } from '../lib/agenda'
+import { itensBuzios, useClientes, useJogos } from '../lib/buzios'
 import { useAuth } from '../lib/auth'
 import { avisar } from '../lib/avisos'
 import { supabase } from '../lib/supabase'
@@ -9,10 +10,13 @@ import { ddmm, hoje, mesAtual, MESES } from '../lib/datas'
 import { ativo, obrigacoesDe, useFilhos, useObrigacoesPagas } from '../lib/filhos'
 import { ativoNoMes, indexarMensalidades, reais, resumoMes, saldoAte, useContasFixas, useLancamentos, useMensalidades } from '../lib/financas'
 import { Botao, Card, Titulo } from '../componentes/ui'
+import type { Aba } from '../componentes/NavInferior'
+import { tarefasAtrasadas, useFestas } from '../lib/festas'
+import { baixo, fq, useItens } from '../lib/estoque'
 
 const NOME_PAPEL = { iya: 'Iyá (dona da casa)', admin: 'Administrador(a)', membro: 'Membro' }
 
-export default function Inicio({ irPara }: { irPara: (aba: 'filhos' | 'financas' | 'agenda') => void }) {
+export default function Inicio({ irPara }: { irPara: (aba: Aba) => void }) {
   const { perfil, sair } = useAuth()
   const { data: p } = useParametros()
   const { data: filhos = [] } = useFilhos()
@@ -21,6 +25,10 @@ export default function Inicio({ irPara }: { irPara: (aba: 'filhos' | 'financas'
   const { data: ms = [] } = useMensalidades()
   const { data: eventos = [] } = useEventos()
   const { data: contas = [] } = useContasFixas()
+  const { data: jogos = [] } = useJogos()
+  const { data: clientes = [] } = useClientes()
+  const { data: festas = [] } = useFestas()
+  const { data: itens = [] } = useItens()
 
   const [trocarSenha, setTrocarSenha] = useState(false)
 
@@ -36,14 +44,22 @@ export default function Inicio({ irPara }: { irPara: (aba: 'filhos' | 'financas'
     d.setDate(d.getDate() + k)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   }
-  const fontes = { eventos, filhos, contas, lancamentos: ls }
+  const fontes = { eventos, filhos, contas, lancamentos: ls, festas, buzios: itensBuzios(jogos, clientes, filhos) }
   const avisos = [...itensDoDia(dia(0), fontes).map((x) => ['Hoje', x] as const), ...itensDoDia(dia(1), fontes).map((x) => ['Amanhã', x] as const)]
   const proximos = Array.from({ length: 29 }, (_, i) => dia(i + 2)).flatMap((d) => itensDoDia(d, fontes).map((x) => [d, x] as const))
   const atrasadas = filhos.filter((f) => ativo(f) && obrigacoesDe(f, pagas?.get(f.id)).some((o) => o.atrasada))
+  const tarefas = tarefasAtrasadas(festas)
+  const acabando = itens.filter(baixo)
 
   return (
     <>
       <Titulo>Axé{perfil?.nome ? `, ${perfil.nome.split(' ')[0]}` : ''}!</Titulo>
+
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
+      <div>
+      {!avisos.length && !atrasadas.length && !tarefas.length && !acabando.length && (
+        <Card className="text-suave">Nada pendente para hoje e amanhã. Axé!</Card>
+      )}
 
       {avisos.map(([quando, x], i) => (
         <div key={i} className="my-2 rounded-[14px] bg-marrom px-3.5 py-3 text-[#fff3ea]">
@@ -62,6 +78,34 @@ export default function Inicio({ irPara }: { irPara: (aba: 'filhos' | 'financas'
         </button>
       )}
 
+      {tarefas.length > 0 && (
+        <button className="block w-full text-left" onClick={() => irPara('festas')}>
+          <Card>
+            <div className="font-bold text-erro">
+              {tarefas.length} {tarefas.length > 1 ? 'tarefas de festa atrasadas' : 'tarefa de festa atrasada'}
+            </div>
+            {tarefas.slice(0, 4).map(({ festa, tarefa }) => (
+              <div key={tarefa.id} className="text-sm text-suave">• {tarefa.t} — {festa.nome}{tarefa.resp ? ` (${tarefa.resp})` : ''}</div>
+            ))}
+          </Card>
+        </button>
+      )}
+
+      {acabando.length > 0 && (
+        <button className="block w-full text-left" onClick={() => irPara('estoque')}>
+          <Card>
+            <div className="font-bold text-erro">
+              {acabando.length} {acabando.length > 1 ? 'itens acabando no estoque' : 'item acabando no estoque'}
+            </div>
+            <div className="text-sm text-suave">
+              {acabando.slice(0, 5).map((i) => `${i.nome} (${fq(i.qtd)})`).join(', ')}{acabando.length > 5 ? '…' : ''}
+            </div>
+          </Card>
+        </button>
+      )}
+      </div>
+
+      <div>
       <Titulo>{MESES[+mes.slice(5) - 1]}</Titulo>
       <button className="block w-full text-left" onClick={() => irPara('financas')}>
         <Card>
@@ -120,6 +164,8 @@ export default function Inicio({ irPara }: { irPara: (aba: 'filhos' | 'financas'
           <Botao variante="leve" className="min-h-9 py-1.5 text-sm" onClick={sair}>Sair</Botao>
         </div>
       </Card>
+      </div>
+      </div>
 
       {trocarSenha && (
         <Formulario

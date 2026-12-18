@@ -4,6 +4,8 @@ import type { Campo } from '../lib/campos'
 import { addMes, br, fimDoMes, hoje, mesAtual, nomeMes } from '../lib/datas'
 import { useFilhos } from '../lib/filhos'
 import { useContasFixas, useLancamentos } from '../lib/financas'
+import { itensBuzios, useClientes, useJogos } from '../lib/buzios'
+import { useFestas } from '../lib/festas'
 import Formulario from '../componentes/Formulario'
 import { Botao, Card, Titulo } from '../componentes/ui'
 
@@ -22,6 +24,9 @@ export default function Agenda() {
   const { data: filhos = [] } = useFilhos()
   const { data: contas = [] } = useContasFixas()
   const { data: lancamentos = [] } = useLancamentos()
+  const { data: jogos = [] } = useJogos()
+  const { data: festas = [] } = useFestas()
+  const { data: clientes = [] } = useClientes()
   const salvar = useSalvarEvento()
   const excluir = useExcluirEvento()
 
@@ -29,7 +34,7 @@ export default function Agenda() {
   const [dia, setDia] = useState(hoje())
   const [editando, setEditando] = useState<Evento | 'novo' | null>(null)
 
-  const fontes = { eventos, filhos, contas, lancamentos }
+  const fontes = { eventos, filhos, contas, lancamentos, festas, buzios: itensBuzios(jogos, clientes, filhos) }
   const ano = +mes.slice(0, 4), m = +mes.slice(5, 7) - 1
   const vazios = new Date(ano, m, 1).getDay()
   const ultimo = +fimDoMes(mes).slice(8, 10)
@@ -44,6 +49,8 @@ export default function Agenda() {
 
   return (
     <>
+      <div className="lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-start lg:gap-6">
+      <div>
       <div className="mt-4 flex items-center justify-between">
         <Botao variante="leve" className="min-h-9 py-1 text-sm" aria-label="Mês anterior" onClick={() => mudaMes(-1)}>‹</Botao>
         <h2 className="m-0 font-titulo text-[19px] font-bold text-marrom">{nomeMes(mes)}</h2>
@@ -84,6 +91,8 @@ export default function Agenda() {
         </div>
       </Card>
 
+      </div>
+      <div className="lg:pt-2">
       <div className="flex items-center justify-between gap-2">
         <Titulo>{br(dia)}</Titulo>
         <Botao className="min-h-9 py-1.5 text-sm" onClick={() => setEditando('novo')}>+ Compromisso</Botao>
@@ -109,12 +118,15 @@ export default function Agenda() {
 
       <a
         className="mt-3 inline-flex min-h-9 items-center rounded-[10px] border border-borda px-3 text-sm font-semibold text-marrom"
-        href={`https://wa.me/?text=${encodeURIComponent(textoAgendaMes(mes, { eventos, filhos }))}`}
+        href={`https://wa.me/?text=${encodeURIComponent(textoAgendaMes(mes, { eventos, filhos, festas }))}`}
         target="_blank"
         rel="noopener"
       >
         Enviar agenda de {nomeMes(mes).split(' ')[0].toLowerCase()} no WhatsApp
       </a>
+
+      </div>
+      </div>
 
       {editando && (
         <Formulario

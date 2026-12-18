@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export type Aba = 'inicio' | 'filhos' | 'agenda' | 'festas' | 'financas' | 'buzios' | 'estoque' | 'config'
 
 // Ícones copiados do protótipo da casa.
-const ICONES: Record<Exclude<Aba, 'config'>, ReactNode> = {
+export const ICONES: Record<Exclude<Aba, 'config'>, ReactNode> = {
   inicio: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   filhos: (
     <>
@@ -60,7 +60,7 @@ export const ABAS: { id: Exclude<Aba, 'config'>; rotulo: string }[] = [
 
 export default function NavInferior({ aba, onTroca }: { aba: Aba; onTroca: (a: Aba) => void }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] border-pessego bg-nav pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] lg:hidden border-pessego bg-nav pb-[env(safe-area-inset-bottom)]">
       {ABAS.map((a) => {
         const ativa = aba === a.id
         return (
@@ -80,5 +80,14 @@ export default function NavInferior({ aba, onTroca }: { aba: Aba; onTroca: (a: A
         )
       })}
     </nav>
+  )
+}
+
+export function IconeConfig({ className = 'h-6 w-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+    </svg>
   )
 }

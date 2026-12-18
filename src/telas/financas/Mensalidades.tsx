@@ -9,7 +9,7 @@ import {
 } from '../../lib/financas'
 import { confirmar } from '../../lib/avisos'
 import Formulario from '../../componentes/Formulario'
-import { Botao, Card, Pill, Titulo } from '../../componentes/ui'
+import { Botao, Card, Grade, Pill, Titulo } from '../../componentes/ui'
 
 const pequeno = 'min-h-9 py-1.5 px-3 text-sm'
 
@@ -83,6 +83,7 @@ export default function Mensalidades({ mes }: { mes: string }) {
 
       <Titulo>Filhos <span className="text-suave">({lista.length})</span></Titulo>
       {!lista.length && <Card className="text-center text-suave">Nenhum filho ativo neste mês.</Card>}
+      <Grade>
       {lista.map((f) => {
         const m = achar(f.id, mes)
         return (
@@ -133,6 +134,7 @@ export default function Mensalidades({ mes }: { mes: string }) {
           </Card>
         )
       })}
+      </Grade>
 
       {acao?.tipo === 'pagar' && (
         <Formulario

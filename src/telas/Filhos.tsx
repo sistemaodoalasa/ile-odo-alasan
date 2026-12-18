@@ -7,7 +7,7 @@ import {
 } from '../lib/filhos'
 import Formulario from '../componentes/Formulario'
 import Importador from '../componentes/Importador'
-import { Botao, Card, Pill, Titulo } from '../componentes/ui'
+import { Botao, Card, Grade, Pill, Titulo } from '../componentes/ui'
 import FichaFilho from './FichaFilho'
 
 export default function Filhos() {
@@ -69,9 +69,11 @@ export default function Filhos() {
         </Card>
       )}
 
-      {lista.map((f) => (
-        <CartaoFilho key={f.id} f={f} pagas={pagas?.get(f.id)} onAbrir={() => setAberto(f.id)} />
-      ))}
+      <Grade>
+        {lista.map((f) => (
+          <CartaoFilho key={f.id} f={f} pagas={pagas?.get(f.id)} onAbrir={() => setAberto(f.id)} />
+        ))}
+      </Grade>
 
       {novo && (
         <Formulario
