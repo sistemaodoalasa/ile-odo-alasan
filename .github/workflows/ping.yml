@@ -12,9 +12,12 @@ jobs:
     steps:
       - name: Ler uma linha do banco
         env:
-          URL: ${{ vars.SUPABASE_URL }}
+          URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
-          curl -fsS "$URL/rest/v1/config?select=id" \
-            -H "apikey: $KEY" \
-            -H "Authorization: Bearer $KEY"
+          if [ -z "$URL" ]; then echo "SUPABASE_URL vazia: confira Settings > Secrets and variables > Actions"; exit 1; fi
+          if [ -z "$KEY" ]; then echo "SUPABASE_KEY vazia: confira a aba Secrets"; exit 1; fi
+          echo "Tamanho da URL recebida: ${#URL} caracteres"
+          curl -fsS "${URL%/}/rest/v1/config?select=id" -H "apikey: $KEY"
+          echo
+          echo "Ping ok"
